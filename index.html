@@ -358,7 +358,7 @@ input[type=text]{font:600 22px var(--ui);color:var(--ink);background:var(--chalk
         <span class="lab">Campo</span>
         <div class="maps"><button class="opt" data-map="rua" aria-pressed="true">Rua</button><button class="opt" data-map="campinho" aria-pressed="false">Campinho</button><button class="opt" data-map="arena" aria-pressed="false">Arena</button><button class="opt" data-map="lona" aria-pressed="false">Lona</button></div>
         <span class="lab">Tempo</span>
-        <div class="row"><button class="opt" data-weather="sol" aria-pressed="true">Sol</button><button class="opt" data-weather="chuva" aria-pressed="false">Chuva e lama</button></div>
+        <div class="row"><button class="opt" data-weather="sol" aria-pressed="true">Sol</button><button class="opt" data-weather="chuva" aria-pressed="false">Chuva e lama</button><button class="opt" data-weather="natal" aria-pressed="false">Natal</button></div>
         <span class="lab" id="targetLab">Ganha quem fizer</span>
         <div class="row"><button class="opt" data-target="2" aria-pressed="false">2 gols</button><button class="opt" data-target="3" aria-pressed="true">3 gols</button><button class="opt" data-target="5" aria-pressed="false">5 gols</button><button class="opt" data-target="0" aria-pressed="false">∞ gols</button></div>
         <span class="lab">Dificuldade</span>
@@ -478,7 +478,7 @@ input[type=text]{font:600 22px var(--ui);color:var(--ink);background:var(--chalk
         <div id="netRules">
         <span class="lab">Campo</span>
         <div class="maps"><button class="opt" data-net-map="rua">Rua</button><button class="opt" data-net-map="campinho">Campinho</button><button class="opt" data-net-map="arena">Arena</button><button class="opt" data-net-map="lona">Lona</button></div>
-        <div class="row"><button class="opt" data-net-weather="sol">Sol</button><button class="opt" data-net-weather="chuva">Chuva e lama</button></div>
+        <div class="row"><button class="opt" data-net-weather="sol">Sol</button><button class="opt" data-net-weather="chuva">Chuva e lama</button><button class="opt" data-net-weather="natal">Natal</button></div>
         <span class="lab" id="netTargetLab">Ganha quem fizer</span>
         <div class="row"><button class="opt" data-net-target="2">2 gols</button><button class="opt" data-net-target="3">3 gols</button><button class="opt" data-net-target="5">5 gols</button><button class="opt" data-net-target="0">∞ gols</button></div>
         </div>
@@ -815,18 +815,19 @@ precision mediump float; in vec4 vC; out vec4 o;
 void main(){ vec2 d=gl_PointCoord-.5; float a=smoothstep(.5,.3,length(d)); o=vec4(vC.rgb, vC.a*a); }`;
 /* pingos de chuva: a posição sai do relógio, sem gastar processador */
 const RVS = `
-layout(location=0) in vec4 aD; uniform mat4 uVP; uniform vec3 uC; uniform float uTime; out float vA;
+layout(location=0) in vec4 aD; uniform mat4 uVP; uniform vec3 uC; uniform float uTime; uniform float uSnow; out float vA;
 void main(){
   vec3 p;
   p.x = mod(aD.x - uC.x, 26.) - 13. + uC.x;
   p.z = mod(aD.y - uC.z, 26.) - 13. + uC.z;
   p.y = mod(aD.z - uTime*11., 8.5);
+  if(uSnow>.5){ p.y = mod(aD.z - uTime*1.5, 8.5); p.x += sin(uTime*.9+aD.z*3.)*.35; p.z += cos(uTime*.7+aD.x)*.3; vA = .9; gl_Position = uVP*vec4(p,1.); gl_PointSize = clamp(34./gl_Position.w,2.,8.); return; }
   p.y += aD.w*.42; p.x += p.y*.13;
   vA = .16 + .34*aD.w;
   gl_Position = uVP*vec4(p,1.);
 }`;
 const RFS = `
-precision mediump float; in float vA; out vec4 o; void main(){ o=vec4(.82,.87,.95,vA); }`;
+precision mediump float; in float vA; uniform highp float uSnow; out vec4 o; void main(){ if(uSnow>.5){ float d=length(gl_PointCoord-.5); o=vec4(1.,1.,1.,vA*smoothstep(.5,.25,d)); return; } o=vec4(.82,.87,.95,vA); }`;
 /* sombras redondas dos personagens (modos leves) */
 const BVS = `
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aT; uniform mat4 uVP; out vec3 vT;
@@ -948,7 +949,8 @@ class Renderer {
     const P = this.program(RVS, RFS, ''); gl.useProgram(P.p); gl.uniformMatrix4fv(P.u.uVP, false, this.vp);
     const f = [0, 1, 2].map(i => cam.look[i] - cam.pos[i]), l = Math.hypot(...f) || 1;
     gl.uniform3f(P.u.uC, cam.pos[0] + f[0] / l * 11, 0, cam.pos[2] + f[2] / l * 11); gl.uniform1f(P.u.uTime, time % 600);
-    gl.bindVertexArray(this.rvao); gl.drawArrays(gl.LINES, 0, N * 2);
+    const snow = !!this.env.snow; gl.uniform1f(P.u.uSnow, snow ? 1 : 0);
+    gl.bindVertexArray(this.rvao); gl.drawArrays(snow ? gl.POINTS : gl.LINES, 0, snow ? N : N * 2);
   }
   recolor(mesh, colors) { const gl = this.gl, lin = new Float32Array(colors.length); for (let i = 0; i < lin.length; i++) lin[i] = Math.pow(colors[i], 2.2); gl.bindBuffer(gl.ARRAY_BUFFER, mesh.colBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, lin); }
   resizeCanvas() { this.cssW = this.canvas.clientWidth || 360; this.cssH = this.canvas.clientHeight || 640; if (this.q) this.applySize(); }
@@ -1084,7 +1086,7 @@ class Renderer {
       gl.bindVertexArray(this.pvao); gl.bindBuffer(gl.ARRAY_BUFFER, this.pbuf); gl.bufferData(gl.ARRAY_BUFFER, data.subarray(0, n * 8), gl.DYNAMIC_DRAW);
       gl.drawArrays(gl.POINTS, 0, n);
     }
-    if (this.env.wet) this.drawRain(cam, time);
+    if (this.env.wet || this.env.snow) this.drawRain(cam, time);
     gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
   }
   project(p) {
@@ -2393,9 +2395,10 @@ const Weather = {
     this.puddles.visible = false;
   },
   /* liga ou desliga no campo atual */
-  set(on) {
+  set(mode) {
     if (!this.puddles) this.build();
-    this.rain = !!on; this.puddles.visible = this.rain; this.base = this.rain ? this.env(Field.env) : Field.env; R.env = this.base; R.shKey = null; this.flash = 0; this.thunder = rnd(7, 14);
+    const on = mode === 'chuva' || mode === true; this.snow = mode === 'natal'; Natal.set(this.snow);
+    this.rain = on; this.puddles.visible = this.rain; this.base = this.rain ? this.env(Field.env) : this.snow ? Natal.env(Field.env) : Field.env; R.env = this.base; R.shKey = null; this.flash = 0; this.thunder = rnd(7, 14);
     const mat = this.mats[Field.slip ? 'tarp' : Field.boots ? 'grass' : 'street'], y = Field.slip ? .014 : .012;
     for (const n of this.puddles.ch) { n.mat = mat; n.p[1] = y; }
   },
@@ -2637,7 +2640,7 @@ function friendGoal() {
 }
 /* mostra o campo escolhido (nos campos de grama os jogadores usam chuteira) */
 function applyMap(key) {
-  setMap(key); Weather.set(S.weather === 'chuva');
+  setMap(key); Weather.set(S.weather);
   goalChinelos.forEach(n => n.visible = !!Field.curb); markers.forEach(m => m.visible = false);
   for (const k of KEYS) { const p = people[k]; p.ch.J.chinL.visible = p.ch.J.chinR.visible = false; p.ch.setKit(Field.boots, p.team === 0 ? S.shirtA : p.team === 1 ? rivalColor() : k === 'me' ? S.shirt : p.base.shirt); p.y = groundY(p.z); }
   people.ze.y = people.rita.y = Field.curb ? .14 : 0;
@@ -2682,7 +2685,7 @@ function setupMatch(lineup, order, shirt) {
   S.rot = !!order; S.order = order || []; S.round = 0; S.points = {}; S.winners = null; S.chooser = null;
   for (const k of S.order) S.points[k] = 0;
   S.shirtA = shirt || S.shirt; S.pen = null; S.spot.visible = false;
-  setMap(S.map); Weather.set(S.weather === 'chuva'); people.ze.y = people.rita.y = Field.curb ? .14 : 0;
+  setMap(S.map); Weather.set(S.weather); people.ze.y = people.rita.y = Field.curb ? .14 : 0;
   Replay.clear(); Gag.reset(); S.broken = []; S.carIn = rnd(18, 30); S.glassCd = 0;
   for (const k of KEYS) people[k].ch.setMud(0);
   applyNames(); dressUp();
@@ -3182,7 +3185,7 @@ function goal(team) {
   if (Field.net && Math.abs(ball.x) >= GX - .1) { ball.inNet = true; ball.vx = Math.sign(ball.x) * Math.max(2, Math.abs(ball.vx)); }
   const who = own ? `Gol contra de ${sc.name}` : `${hero.name} marcou`;
   ui.announce('GOOOL!', kind ? `${kind}\n${who}` : who, 2.5, 'goal');
-  Sound.whistle(2); Sound.cheer(.8 + Crowd.count() * .018); later(.5, () => Sound.samba()); later(1.1, () => Sound.bark());
+  Sound.whistle(2); Sound.cheer(.8 + Crowd.count() * .018); later(.5, () => Weather.snow ? Natal.jingle() : Sound.samba()); later(1.1, () => Sound.bark());
   S.shake = .25; confetti(team ? -GX : GX, 2.5, 0, 110); confetti(hero.x, 2.8, hero.z, 60);
   for (const p of [...teams[0], ...teams[1]]) {
     p.stun = 0; p.goto = null; p.meet = null; p.loop = null;
@@ -3496,6 +3499,60 @@ function afterGoal() {
   }
   if (S.target && S.score[S.goalTeam] >= S.target) endMatch(S.goalTeam); else kickoff(1 - S.goalTeam);
 }
+/* ===== Natal: neve, enfeites, gorros e o Papai Noel passando ===== */
+const Natal = {
+  group: null, hats: [], geo: null,
+  hat(scale = 1) {
+    const g = new Geo(), red = hex('#d3342c'), wht = hex('#fff6de');
+    g.add(G.cyl(.012, .128, .27, 16), M4.trs(0, .135, 0, -.0, 0, 0), red);
+    g.add(G.cyl(.14, .14, .05, 18), M4.trs(0, 0, 0), wht);
+    g.add(G.sphere(.05, 10, 8), M4.trs(0, .3, 0), wht);
+    return g;
+  },
+  build() {
+    const lamp = { emit: .95 }, gl = ['#ff3b30', '#ffd21f', '#2fd35c', '#39a0ff', '#ff7ad0'];
+    this.group = W.root.add(new Node()); this.group.visible = false;
+    /* gorros: um em cada cabeça */
+    this.geo = R.mesh(this.hat());
+    for (const k of KEYS) { const n = people[k].ch.J.head.add(new Node(this.geo, { spec: .05, rim: .1 }).at(0, .205, .0)); n.r[0] = -.28; n.visible = false; this.hats.push(n); }
+    /* pisca-pisca nos dois lados do campo */
+    const gg = new Geo();
+    for (const s of [-1, 1]) for (let i = 0; i < 27; i++) {
+      const x = -13 + i, y = 3.1 - Math.sin(((i % 4) / 4) * Math.PI) * .35;
+      gg.add(G.sphere(.075, 6, 5), M4.trs(x, y, s * 7.35), hex(gl[(i + (s > 0 ? 2 : 0)) % 5]));
+    }
+    const wire = new Geo();
+    for (const s of [-1, 1]) wire.add(G.box(26, .02, .02), M4.trs(0, 3.02, s * 7.35), hex('#1b3a22'));
+    this.group.add(new Node(R.mesh(gg), lamp)).cast = false; this.group.add(new Node(R.mesh(wire), { spec: 0 })).cast = false;
+    this.lamps = this.group.ch[0];
+    /* árvores e presentes nos cantos */
+    const tg = new Geo(), tw = new Geo(), pg = new Geo();
+    for (const [x, z] of [[-13.1, -5.4], [-13.1, 5.4], [13.1, -5.4], [13.1, 5.4]]) {
+      tw.add(G.cyl(.08, .1, .3, 8), M4.trs(x, .15, z), hex('#5a3a22'));
+      for (let j = 0; j < 4; j++) tg.add(G.cyl(0, .62 - j * .13, .62, 12), M4.trs(x, .55 + j * .42, z), hex(j % 2 ? '#1f7a3e' : '#17683a'));
+      tg.add(G.sphere(.11, 8, 6), M4.trs(x, 2.3, z), hex('#ffd21f'));
+      for (let j = 0; j < 7; j++) { const a = j * 2.4, h = .5 + j * .24, r = .52 - j * .055; pg.add(G.sphere(.06, 6, 5), M4.trs(x + Math.sin(a) * r, h, z + Math.cos(a) * r), hex(gl[j % 5])); }
+      const bc = [['#d3342c', '#ffd21f'], ['#2f6fe4', '#fff6de']];
+      [[.55, .5], [.1, .8]].forEach(([dx, dz], j) => { const sx = x > 0 ? -1 : 1; tw.add(G.box(.34, .3, .34), M4.trs(x + sx * dx, .15, z + (z > 0 ? -1 : 1) * dz), hex(bc[j][0])); tw.add(G.box(.36, .06, .08), M4.trs(x + sx * dx, .31, z + (z > 0 ? -1 : 1) * dz), hex(bc[j][1])); });
+    }
+    for (const g of [tg, tw]) this.group.add(new Node(R.mesh(g), { spec: .05 })).static = true;
+    this.group.add(new Node(R.mesh(pg), lamp)).cast = false;
+  },
+  /* liga ou desliga os enfeites e os gorros */
+  set(on) {
+    if (!this.group) this.build();
+    this.group.visible = on; this.hats.forEach(n => n.visible = on);
+  },
+  /* cores do dia frio de neve */
+  env(e) {
+    const mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
+    return Object.assign({}, e, { sky: mix(e.sky, [.8, .88, 1], .5), sun: mix(e.sun, [1, .93, .86], .5).map(v => v * .9), ground: mix(e.ground, [.92, .96, 1], .55), fog: [.74, .82, .92], fogD: e.fogD * 1.25, hor: [.78, .86, .95], mid: [.55, .7, .9], top: [.25, .42, .72], snow: 1, wet: 0 });
+  },
+  jingle() {
+    const n = [[659, 0], [659, .25], [659, .5], [659, 1], [659, 1.25], [659, 1.5], [659, 2], [784, 2.25], [523, 2.5], [587, 2.75], [659, 3]];
+    n.forEach(([f, t], i) => Sound.tone(f, i < 3 || (i > 2 && i < 6) ? .2 : .22, .12, 'triangle', f, t + .3));
+  }
+};
 /* ===== Multiplayer online e chat de voz =====
    O celular de quem cria a sala roda a partida. Os outros mandam os comandos
    e recebem de volta as posições (ligação direta entre os aparelhos, via PeerJS). */
@@ -3785,7 +3842,7 @@ const Net = {
   begin(d) {
     this.menu = false; this.weak = false; this.snap = null; this.partyKey = null; this.lastSnap = Date.now(); this.names = d.names; this.looks = d.looks || {};
     me = people.me; resetScene(); S.paused = false; S.doorOpen = true; W.door.r[1] = 1.9; dog.node.at(-14.9, .14, -3.4); dog.node.r[1] = 1.2;
-    S.mode = d.cfg.mode; S.target = d.cfg.target; S.diff = d.cfg.diff; S.map = d.cfg.map; S.weather = d.cfg.weather === 'chuva' ? 'chuva' : 'sol';
+    S.mode = d.cfg.mode; S.target = d.cfg.target; S.diff = d.cfg.diff; S.map = d.cfg.map; S.weather = ['chuva', 'natal'].includes(d.cfg.weather) ? d.cfg.weather : 'sol';
     if (d.cfg.mode === 'camp') S.camp = { i: clamp(d.cfg.phase | 0, 0, 2), foes: d.lineup[1] };
     for (const k of KEYS) { const p = people[k]; p.user = d.humans.includes(k); p.pad = noPad(); }
     me = people[this.myKey];
@@ -4312,6 +4369,7 @@ const Gag = {
       mesh(put => { put(G.cyl(.34, .34, .24, 18), hex('#141519'), 0, 0, 0, 0, 0, Math.PI / 2); put(G.cyl(.17, .17, .27, 12), hex('#cfd3d8'), 0, 0, 0, 0, 0, Math.PI / 2); for (let i = 0; i < 3; i++) put(G.box(.285, .045, .26), hex('#8a929a'), 0, 0, 0, i * 1.047); }, gloss, w);
       this.wheels.push(w);
     }
+    this.santa = car.add(new Node(R.mesh(Natal.hat()), { spec: .05 }).at(0, 1.5, -.42)); this.santa.s = [2.1, 2.1, 2.1]; this.santa.r[0] = -.2; this.santa.visible = false;
     car.visible = false;
     /* cavaletes que fecham a rua atrás dos gols */
     for (const s of [-1, 1]) {
@@ -4337,7 +4395,7 @@ const Gag = {
     this.cur = null; S.gag = null; this.car.visible = false; for (const g of this.gates) g.r[1] = 0;
     const c = people.cida; c.goto = null; c.loop = null; c.action = null; c.ch.node.visible = false;
   },
-  begin() { if (!S.gag) return; this.car.visible = false; for (const g of this.gates) g.r[1] = 0; this.cur = Object.assign({}, S.gag); this.t = Math.min(S.stateT, .2); this.step = 0; if (this.cur.k === 'car') this.paint.color = hex(CAR_COLORS[this.cur.c % CAR_COLORS.length]); },
+  begin() { if (!S.gag) return; this.car.visible = false; for (const g of this.gates) g.r[1] = 0; this.cur = Object.assign({}, S.gag); this.t = Math.min(S.stateT, .2); this.step = 0; if (this.cur.k === 'car') { this.paint.color = hex(Weather.snow ? '#d3342c' : CAR_COLORS[this.cur.c % CAR_COLORS.length]); this.santa.visible = !!Weather.snow; } },
   carX(t) { return this.cur.d * (-28 + CAR.speed * Math.max(0, t - CAR.go)); },
   /* anima o que dá pra ver (vale pro dono e pros convidados) */
   visual(dt) {
@@ -4404,13 +4462,13 @@ function carStart() {
     p.goto = { x: clamp(p.x + (i - 1.5) * .35, -9, 9), z: side * (5.95 + (i % 2) * .4), speed: 6.2 };
   });
   ball.owner = carrier; ball.script = false; ball.curve = ball.shot = null; ball.vx = ball.vy = ball.vz = 0;
-  ui.announce('OLHA O CARRO!', '', 1.7, 'small'); Sound.whistle(1); honk(.45);
+  ui.announce(Weather.snow ? 'OLHA O PAPAI NOEL!' : 'OLHA O CARRO!', '', 1.7, 'small'); Sound.whistle(1); honk(.45);
   const shout = pick(all);
-  say(shout, 'Olha o carro!', true, 1.8);
+  say(shout, Weather.snow ? 'É o Papai Noel!' : 'Olha o carro!', true, 1.8);
   Sound.noise(3.4, 130, .8, .22, 'lowpass', 1.2, 2.2);
   later(1.9, () => say(pick(all.filter(p => p !== shout)) || shout, pick(['Sai da frente!', 'Segura a bola!', 'Vai logo, moço!', 'Para tudo!']), false, 1.8));
   later(3.1, () => { honk(); Crowd.react('cheer', 1.6); });
-  later(3.9, () => say(people.ze, pick(['Vai devagar!', 'Olha as crianças!', 'Buzina menos!']), false, 2));
+  later(3.9, () => say(people.ze, Weather.snow ? pick(['Ho ho ho!', 'Feliz Natal!', 'Cadê meu presente?']) : pick(['Vai devagar!', 'Olha as crianças!', 'Buzina menos!']), false, 2));
   later(CAR.back, () => { for (const q of save.pos) q.p.goto = { x: q.x, z: q.z, speed: 6.4 }; ui.announce('PASSOU!', 'Volta todo mundo', 1, 'small'); });
   later(CAR.end, carEnd);
 }
@@ -4608,7 +4666,7 @@ const ui = {
   /* a dica espera a contagem acabar para não ficar em cima dela */
   matchTip() {
     const keys = matchMedia('(pointer:coarse)').matches ? 'Deslize o dedo em “Drible” e “Golaço” pra escolher o lance' : 'Teclas 1 a 6: dribles · Z X T G V R B H: golaços';
-    ui.nextTip = S.mode === 'pen' ? '' : !S.target ? 'Gols sem fim! Pra terminar: Pausa → Encerrar partida' : Field.slip ? 'A lona escorrega! Cuidado nas curvas' : Weather.rain ? 'Chovendo! Escorrega, e o carrinho vai longe' : Field.curb && Math.random() < .5 ? 'Cuidado: chute alto demais quebra vidraça!' : keys;
+    ui.nextTip = S.mode === 'pen' ? '' : !S.target ? 'Gols sem fim! Pra terminar: Pausa → Encerrar partida' : Field.slip ? 'A lona escorrega! Cuidado nas curvas' : Weather.snow ? 'Feliz Natal! Cada gol toca o sininho' : Weather.rain ? 'Chovendo! Escorrega, e o carrinho vai longe' : Field.curb && Math.random() < .5 ? 'Cuidado: chute alto demais quebra vidraça!' : keys;
   },
   showParty(choose) {
     $('partyGrid').hidden = !choose; $('partyT').hidden = !choose; $('party').classList.toggle('mini', !choose);
@@ -4863,7 +4921,7 @@ function bindUI() {
   function choose(btn, sel) { document.querySelectorAll(sel).forEach(x => x.setAttribute('aria-pressed', x === btn)); }
   const c = load('pelada-camisa'), cb = c && document.querySelector(`[data-shirt="${c}"]`); if (cb) choose(cb, '[data-shirt]');
   const mp = load('pelada-mapa'), mb = mp && document.querySelector(`[data-map="${mp}"]`); if (mb) { choose(mb, '[data-map]'); S.map = mp; }
-  const wt = load('pelada-tempo'), wb = wt && document.querySelector(`[data-weather="${wt}"]`); if (wb) { choose(wb, '[data-weather]'); S.weather = wt; }
+  const mo = new Date().getMonth(), wt = load('pelada-tempo') || (mo === 11 ? 'natal' : null), wb = wt && document.querySelector(`[data-weather="${wt}"]`); if (wb) { choose(wb, '[data-weather]'); S.weather = wt; }
   for (const [attr, fn] of [['shirt', v => { S.shirt = v; me.ch.setShirt(v); store('pelada-camisa', v); if (S.state === 'look') Look.shirt(); }], ['weather', v => { S.weather = v; store('pelada-tempo', v); if (S.state === 'select') openSelect(); }], ['mode', v => { S.mode = v; targetLabels(v, 'data-target', 'targetLab'); }], ['map', v => { S.map = v; store('pelada-mapa', v); if (S.state === 'select') openSelect(); }], ['target', v => S.target = +v], ['diff', v => S.diff = +v], ['gfx', v => { store('pelada-graficos', v); setLevel(v); }]])
     for (const b of document.querySelectorAll(`[data-${attr}]`)) b.addEventListener('click', () => { Sound.init(); Sound.pop(); choose(b, `[data-${attr}]`); fn(b.dataset[attr]); if (attr === 'gfx') for (const o of document.querySelectorAll('[data-gfx]')) o.setAttribute('aria-pressed', String(o.dataset.gfx === b.dataset.gfx)); });
   const sel = document.querySelector('[data-shirt][aria-pressed="true"]'); if (sel) { S.shirt = sel.dataset.shirt; me.ch.setShirt(S.shirt); }
