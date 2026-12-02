@@ -333,6 +333,7 @@ input[type=text]{font:600 22px var(--ui);color:var(--ink);background:var(--chalk
           <div class="row"><button class="opt big" id="lookBtn">Meu boneco</button><button class="opt big" id="campBtn">Campeonato</button></div>
           <span class="lab">Gráficos (travou? use Leve)</span>
           <div class="row"><button class="opt" data-gfx="low" aria-pressed="true">Leve</button><button class="opt" data-gfx="med" aria-pressed="false">Médio</button><button class="opt" data-gfx="high" aria-pressed="false">Alto</button></div>
+          <button class="primary" id="resumeBtn" hidden>Continuar partida</button>
           <button class="primary" id="netBtn" hidden>Jogar online</button>
           <button class="primary" id="start">Começar em casa</button>
           <button class="ghost" id="quick">Ir direto pra partida</button>
@@ -3649,15 +3650,15 @@ const Net = {
       peer.on('error', e => { if (done) return; done = true; clearTimeout(timer); peer.destroy(); no(e); });
     });
   },
-  async create() {
+  async create(want) {
     if (this.busy || this.on) return;
     this.working(true); this.message('Criando a sala…'); const ticket = this.ticket = {};
     try {
       await this.library();
       let peer = null, code = '';
-      for (let i = 0; i < 4 && !peer; i++) {
-        code = Array.from({ length: 5 }, () => pick('ABCDEFGHJKMNPQRSTUVWXYZ23456789'.split(''))).join('');
-        try { peer = await this.openPeer(ROOM + code); } catch (e) { if (e.type !== 'unavailable-id') throw e; }
+      for (let i = 0; i < (want ? 8 : 4) && !peer; i++) {
+        code = want && i < 6 ? want : Array.from({ length: 5 }, () => pick('ABCDEFGHJKMNPQRSTUVWXYZ23456789'.split(''))).join('');
+        try { peer = await this.openPeer(ROOM + code); } catch (e) { if (e.type !== 'unavailable-id') throw e; if (want && i < 6) await new Promise(r => setTimeout(r, 3000)); }
       }
       if (this.ticket !== ticket) return peer && peer.destroy();
       if (!peer) throw new Error('sem código');
@@ -4337,6 +4338,49 @@ const Replay = {
     return { pos: [clamp(ball.x * .45 + gx * .5 + d * (.3 - port * 1.2), -11.5, 11.5), 1.25 + port * .7, s * (5.4 + port)], look: [ball.x * .8 + gx * .2, .55 + ball.y * .35, ball.z * .75], fov: lerp(.7, 1.12, port), k: 5 };
   }
 };
+/* ===== Continuar de onde parou =====
+   O navegador do celular às vezes fecha o jogo quando você sai dele. Guardamos a partida
+   e, ao voltar, aparece o botão "Continuar partida". */
+const Resume = {
+  key: 'pelada-sessao', pending: null, live: false, last: '', clock: 0,
+  snapshot() {
+    if (!inGame() || S.state === 'end' || S.mode === 'pen' && !Net.on) return null;
+    const d = { t: Date.now(), map: S.map, weather: S.weather, target: S.target, diff: S.diff, mode: S.mode, score: S.score.slice() };
+    if (Net.on && Net.playing) { d.kind = Net.host ? 'host' : 'guest'; d.code = Net.code; }
+    else if (!Net.on) d.kind = S.camp ? 'camp' : 'solo';
+    else return null;
+    return d;
+  },
+  save(force) {
+    const d = this.snapshot();
+    if (!d) { if (this.live && !force) { this.live = false; this.last = ''; try { localStorage.removeItem(this.key); } catch (e) {} } return; }
+    this.live = true; const s = JSON.stringify(d);
+    if (s !== this.last || force) { this.last = s; try { localStorage.setItem(this.key, s); } catch (e) {} }
+  },
+  tick(dt) { this.clock -= dt; if (this.clock <= 0) { this.clock = 2; this.save(); } },
+  load() {
+    let d = null; try { d = JSON.parse(localStorage.getItem(this.key)); } catch (e) {}
+    if (d && Date.now() - d.t < 25 * 60000 && d.kind) this.pending = d; else { try { localStorage.removeItem(this.key); } catch (e) {} }
+    this.show();
+  },
+  show() {
+    const d = this.pending, b = $('resumeBtn'); if (!b) return;
+    b.hidden = !d;
+    if (d) b.textContent = d.kind === 'host' ? 'Voltar pra sala' : d.kind === 'guest' ? 'Voltar pra sala do amigo' : `Continuar partida (${d.score[0]} x ${d.score[1]})`;
+  },
+  go() {
+    const d = this.pending; if (!d) return; this.pending = null; this.show(); Sound.init(); goLandscape(); takeNames();
+    if (d.kind === 'guest' || d.kind === 'host') {
+      Net.open(); Net.message('Voltando pra sala…');
+      if (d.kind === 'guest') { $('netCode').value = d.code; return Net.join(d.code); }
+      return Net.create(d.code);
+    }
+    Object.assign(S, { map: d.map, weather: d.weather || 'sol', target: d.target, diff: d.diff, mode: d.mode });
+    startStory(); skipIntro();
+    if (d.kind === 'camp') Camp.start(); else startMatch();
+    S.score = d.score.slice(); this.live = true; this.last = '';
+  }
+};
 /* ===== Coisas de rua: o carro que passa e a vidraça quebrada =====
    A partida (no online, o celular do dono) decide quando acontece (S.gag).
    Cada aparelho anima o carro, o cavalete, a vizinha e o vidro a partir do relógio. */
@@ -4914,7 +4958,8 @@ function bindUI() {
   });
   window.addEventListener('keyup', e => { input.keys.delete(e.code); if (e.code === 'Space' || e.code === 'KeyK') input.shootUp(); });
   window.addEventListener('blur', () => input.reset());
-  document.addEventListener('visibilitychange', () => { if (document.hidden) setPause(true); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { Resume.save(true); setPause(true); } });
+  window.addEventListener('pagehide', () => Resume.save(true));
   document.addEventListener('contextmenu', e => e.preventDefault());
 
   $('name').value = S.name; for (const k in NAMES) $('n-' + k).value = S.names[k]; ui.modeTexts();
@@ -4925,6 +4970,7 @@ function bindUI() {
   for (const [attr, fn] of [['shirt', v => { S.shirt = v; me.ch.setShirt(v); store('pelada-camisa', v); if (S.state === 'look') Look.shirt(); }], ['weather', v => { S.weather = v; store('pelada-tempo', v); if (S.state === 'select') openSelect(); }], ['mode', v => { S.mode = v; targetLabels(v, 'data-target', 'targetLab'); }], ['map', v => { S.map = v; store('pelada-mapa', v); if (S.state === 'select') openSelect(); }], ['target', v => S.target = +v], ['diff', v => S.diff = +v], ['gfx', v => { store('pelada-graficos', v); setLevel(v); }]])
     for (const b of document.querySelectorAll(`[data-${attr}]`)) b.addEventListener('click', () => { Sound.init(); Sound.pop(); choose(b, `[data-${attr}]`); fn(b.dataset[attr]); if (attr === 'gfx') for (const o of document.querySelectorAll('[data-gfx]')) o.setAttribute('aria-pressed', String(o.dataset.gfx === b.dataset.gfx)); });
   const sel = document.querySelector('[data-shirt][aria-pressed="true"]'); if (sel) { S.shirt = sel.dataset.shirt; me.ch.setShirt(S.shirt); }
+  $('resumeBtn').addEventListener('click', () => Resume.go());
   $('start').addEventListener('click', () => { Sound.init(); goLandscape(); takeNames(); startStory(); });
   $('quick').addEventListener('click', () => { Sound.init(); goLandscape(); takeNames(); startStory(); skipIntro(); });
   $('kick').addEventListener('click', () => { goLandscape(); startMatch(); });
@@ -5020,7 +5066,7 @@ function render() {
 function frame(dt) {
   if (Net.guest && Net.playing) Net.guestUpdate(dt); else if (!S.paused) update(dt);
   const run = S.paused ? 0 : dt; Gag.visual(run); Camp.tick(run); Weather.tick(dt);
-  Net.tick(dt); hud(dt); render();
+  Net.tick(dt); Resume.tick(dt); hud(dt); render();
 }
 
 /* ---------- partida do programa ---------- */
@@ -5028,11 +5074,11 @@ async function boot() {
   try { await Promise.race([Promise.all([document.fonts.load('40px Bungee'), document.fonts.load('600 20px "Barlow Condensed"')]), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
   await new Promise(r => setTimeout(r, 30));
   let renderer;
-  loadNames(); Look.load(); Camp.load(); S.level = firstLevel();
+  loadNames(); Look.load(); Camp.load(); Resume.load(); S.level = firstLevel();
   try { renderer = new Renderer($('gl'), S.level); renderer.setQuality(S.level); renderer.resizeCanvas(); initGame(renderer); setLevel(S.level); }
   catch (e) { console.error(e); $('loading').textContent = 'Este aparelho não conseguiu abrir os gráficos 3D (WebGL 2). Atualize o navegador ou abra em outro aparelho.'; return; }
   bindUI(); $('loading').hidden = true; ui.screen('title'); Net.init();
-  $('gl').addEventListener('webglcontextlost', e => { e.preventDefault(); $('loading').hidden = false; $('loading').textContent = 'Os gráficos pararam. Recarregue a página.'; });
+  $('gl').addEventListener('webglcontextlost', e => { e.preventDefault(); Resume.save(true); $('loading').hidden = false; $('loading').textContent = 'Os gráficos pararam. Recarregando…'; setTimeout(() => location.reload(), 600); });
   const resize = () => R.resizeCanvas();
   window.addEventListener('resize', resize); if (window.ResizeObserver) new ResizeObserver(resize).observe($('gl'));
   let last = performance.now(), acc = 0, frames = 0, good = 0, idle = 0;
