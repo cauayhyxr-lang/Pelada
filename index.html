@@ -38,7 +38,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 #goalTo{display:flex;align-items:center;padding:0 9px;background:var(--chalk);color:var(--ink);font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.06em}
 #tools{position:absolute;top:calc(60px + var(--it));right:calc(10px + var(--ir));display:flex;gap:6px}
 .tool{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-size:15px;font-weight:600;min-width:44px;min-height:34px}
-#skip{position:absolute;top:calc(60px + var(--it));left:calc(10px + var(--il))}
+#homeExit,#skip{position:absolute;top:calc(60px + var(--it));left:calc(10px + var(--il))}
 #objective{position:absolute;top:calc(104px + var(--it));left:50%;transform:translateX(-50%);width:max-content;max-width:min(440px,calc(100% - 32px));box-sizing:border-box;background:var(--sun);color:var(--ink);font-weight:700;font-size:18px;line-height:1.15;text-align:center;padding:7px 14px;border-radius:8px;box-shadow:0 4px 0 rgba(0,0,0,.35);pointer-events:none}
 #bubbles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .bubble{position:absolute;left:0;top:0;max-width:210px;width:max-content;background:var(--chalk);color:var(--ink);border-radius:12px;padding:6px 11px;font-weight:600;font-size:17px;line-height:1.12;box-shadow:0 4px 14px rgba(0,0,0,.35)}
@@ -71,6 +71,24 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 #bRun.held{background:var(--chalk);color:var(--ink)}
 .main.off{opacity:.5}
 button.main.on{transform:translateY(3px) scale(.95);filter:brightness(1.3)}
+.main{border-width:4px;border-color:rgba(255,250,236,.95);box-shadow:0 6px 0 rgba(0,0,0,.4),0 10px 18px rgba(0,0,0,.35),inset 0 -8px 14px rgba(0,0,0,.28),inset 0 6px 10px rgba(255,255,255,.28);text-shadow:0 2px 3px rgba(0,0,0,.45);letter-spacing:.02em;transition:transform .06s,filter .06s;backdrop-filter:blur(2px)}
+.main::after{content:"";position:absolute;left:16%;top:7%;width:68%;height:34%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.38),rgba(255,255,255,0));pointer-events:none}
+#bShoot{background:radial-gradient(circle at 50% 30%,#3fe08a,#16a55a 62%,#0d7a40)}
+#bPass{background:radial-gradient(circle at 50% 30%,#6fa4ff,#2f6fe4 62%,#1d4bb5)}
+#bDrib{background:radial-gradient(circle at 50% 30%,#ff9a52,#e0601f 62%,#a8400f)}
+#bGol{background:radial-gradient(circle at 50% 30%,#ffd84d,#d6a000 62%,#9a7000)}
+#bRun{background:radial-gradient(circle at 50% 30%,#4a5064,#1b1f2c 70%)}
+#bRun.held{background:radial-gradient(circle at 50% 30%,#fff,#e4dcc4);box-shadow:0 0 0 4px var(--sun),0 4px 0 rgba(0,0,0,.4)}
+button.main.on{transform:translateY(5px) scale(.94);box-shadow:0 1px 0 rgba(0,0,0,.4),inset 0 -4px 10px rgba(0,0,0,.3)}
+.primary{background:linear-gradient(#3cc46f,#16894a);box-shadow:0 6px 0 rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.35);text-shadow:0 2px 2px rgba(0,0,0,.35);transition:transform .06s}
+.primary:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.opt{background:linear-gradient(rgba(255,246,222,.14),rgba(255,246,222,.05));box-shadow:0 3px 0 rgba(0,0,0,.3);transition:transform .06s}
+.opt:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.3)}
+.opt[aria-pressed=true]{background:linear-gradient(#fffaf0,#f0e6cc);box-shadow:0 3px 0 rgba(0,0,0,.35),0 0 0 2px var(--sun)}
+.ghost{box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.tool{border-radius:20px;background:linear-gradient(rgba(40,46,64,.9),rgba(20,24,36,.9));box-shadow:0 3px 0 rgba(0,0,0,.35);padding-inline:14px}
+#action{background:linear-gradient(#3cc46f,#16894a);box-shadow:0 6px 0 rgba(0,0,0,.4),0 0 0 4px rgba(255,210,31,.5);animation:apulse 1.2s ease-in-out infinite}
+@keyframes apulse{50%{transform:translateX(-50%) scale(1.05)}}
 #swipe{position:absolute;width:0;height:0;pointer-events:none;z-index:4}
 #swipe span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:var(--chalk);color:var(--ink);border-radius:20px;padding:6px 12px;font-weight:700;font-size:16px;box-shadow:0 3px 10px rgba(0,0,0,.5)}
 #sw-up{left:0;top:-76px}#sw-down{left:0;top:76px}#sw-left{left:-86px;top:0}#sw-right{left:86px;top:0}
@@ -93,6 +111,13 @@ button.main.on{transform:translateY(3px) scale(.95);filter:brightness(1.3)}
 .names input[type=text]{font-size:19px;padding:5px 10px}
 .col{display:flex;flex-direction:column;gap:10px;min-width:0}
 #annS{white-space:pre-line}
+#frCode{min-width:0;flex:1}#frAdd{flex:none;width:auto}
+#frList,#frPend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.fr{display:flex;align-items:center;gap:8px;background:rgba(255,246,222,.08);border-radius:12px;padding:7px 10px}.fr b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fr em{font-size:12px;opacity:.7;font-style:normal}.fr.none{display:block;opacity:.75;font-size:14px}
+.fr .opt{padding:6px 12px;min-height:0;font-size:15px}.fr .opt:disabled{opacity:.45}.fr .x{background:none;border:0;color:inherit;font-size:22px;line-height:1;opacity:.6;padding:0 4px}
+.dot{width:11px;height:11px;border-radius:50%;background:#7a7f8c;flex:none}.dot.on{background:#3be07a;box-shadow:0 0 8px #3be07a}
+#inviteBar{position:absolute;top:max(10px,var(--it));left:50%;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:10px;background:#16192a;color:#fff;border:3px solid var(--sun);border-radius:16px;padding:8px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:94vw}
+#inviteBar span{font:17px var(--display)}#inviteBar button{padding:7px 14px;min-height:0;width:auto;font-size:16px}
 #fade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .8s;z-index:40;pointer-events:none}#fade.on{opacity:1}
 #tvGame{position:absolute;inset:0;z-index:35;background:rgba(5,6,12,.82);display:flex;align-items:center;justify-content:center;padding:max(10px,var(--it)) max(10px,var(--ir)) max(10px,var(--ib)) max(10px,var(--il))}
 .tvbox{width:min(100%,calc((100vh - 90px)*1.7778));display:flex;flex-direction:column;gap:8px}
@@ -284,6 +309,7 @@ input[type=text]{font:600 22px var(--ui);color:var(--ink);background:var(--chalk
   </div>
   <div id="objective" hidden></div>
   <button id="skip" class="tool" hidden>Pular pro jogo</button>
+  <button id="homeExit" class="tool" hidden>Sair da casa</button>
   <div id="tools" hidden>
     <button class="tool" id="bMic" hidden aria-label="Chat de voz"><span id="micLabel">Mic</span></button>
     <button class="tool" id="bCam" aria-label="Trocar câmera">Câm: <span id="camLabel">Atrás</span></button>
@@ -293,6 +319,7 @@ input[type=text]{font:600 22px var(--ui);color:var(--ink);background:var(--chalk
   <div id="announce" hidden><span id="annT"></span><span id="annS"></span></div>
   <div id="power" hidden><div id="powerFill"></div></div>
   <div id="fade" hidden></div>
+  <div id="inviteBar" hidden><span id="inviteTxt"></span><button class="primary" id="inviteGo">Entrar</button><button class="ghost" id="inviteNo">Agora não</button></div>
   <section id="tvGame" hidden><div class="tvbox"><canvas id="tvCanvas" width="320" height="180"></canvas><div class="tvbar"><span id="tvMsg"></span><button id="tvExit" class="opt">Sair do videogame</button></div></div></section>
   <button id="action" hidden></button>
   <div id="crowdChip" hidden aria-label="Pessoas assistindo">Torcida <b id="crowdN">2</b></div>
@@ -337,11 +364,12 @@ input[type=text]{font:600 22px var(--ui);color:var(--ink);background:var(--chalk
           </div>
         </div>
         <div class="col">
-          <div class="row"><button class="opt big" id="lookBtn">Meu boneco</button><button class="opt big" id="campBtn">Campeonato</button></div>
+          <div class="row"><button class="opt big" id="lookBtn">Meu boneco</button><button class="opt big" id="campBtn">Campeonato</button><button class="opt big" id="homeBtn">Minha casa</button></div>
           <span class="lab">Gráficos (travou? use Leve)</span>
           <div class="row"><button class="opt" data-gfx="low" aria-pressed="true">Leve</button><button class="opt" data-gfx="med" aria-pressed="false">Médio</button><button class="opt" data-gfx="high" aria-pressed="false">Alto</button></div>
           <button class="primary" id="resumeBtn" hidden>Continuar partida</button>
           <button class="primary" id="netBtn" hidden>Jogar online</button>
+          <button class="primary" id="friendsBtn" hidden>Amigos</button>
           <button class="primary" id="start">Começar em casa</button>
           <button class="ghost" id="quick">Ir direto pra partida</button>
         </div>
@@ -451,8 +479,25 @@ input[type=text]{font:600 22px var(--ui);color:var(--ink);background:var(--chalk
           <div><b id="stG">0</b><span>seus gols</span></div><div><b id="stD">0</b><span>dribles</span></div><div><b id="stC">0</b><span>canetas</span></div><div><b id="stR">0</b><span id="stRl">roubadas</span></div>
         </div>
         <button class="primary" id="again">Revanche</button>
+        <button class="ghost" id="goHome">Ir pra casa</button>
         <button class="ghost" id="again2">Mudar times</button>
         <button class="ghost" id="menu2">Voltar ao início</button>
+      </div>
+    </div>
+  </section>
+  <section class="screen" id="s-friends" hidden>
+    <div class="card">
+      <div class="panel">
+        <h2>Amigos</h2>
+        <span class="lab">Seu código de amigo</span>
+        <div class="code" id="frMy">------</div>
+        <button class="opt" id="frShare">Mandar meu código</button>
+        <div class="row"><input type="text" id="frCode" maxlength="6" placeholder="CÓDIGO DO AMIGO" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código do amigo"><button class="opt" id="frAdd">Adicionar</button></div>
+        <ul id="frPend"></ul>
+        <ul id="frList"></ul>
+        <p id="frMsg" role="status" hidden></p>
+        <button class="primary" id="frRoom" hidden>Ir pra sala</button>
+        <button class="ghost" id="frBack">Voltar</button>
       </div>
     </div>
   </section>
@@ -470,6 +515,7 @@ input[type=text]{font:600 22px var(--ui);color:var(--ink);background:var(--chalk
         <span class="lab">Código da sala</span>
         <div class="code" id="netCodeShow">-----</div>
         <button class="primary" id="netInvite">Convidar amigo</button>
+        <button class="opt" id="netFriends">Chamar da lista de amigos</button>
         <button class="opt" id="netMic" aria-pressed="false">Ligar microfone</button>
         <span class="lab" id="netTeamsLab">Times</span>
         <div class="teams">
@@ -493,6 +539,7 @@ input[type=text]{font:600 22px var(--ui);color:var(--ink);background:var(--chalk
         <span class="lab">Robôs</span>
         <div class="row"><button class="opt" data-net-diff="0">Fácil</button><button class="opt" data-net-diff="1">Normal</button><button class="opt" data-net-diff="2">Difícil</button></div>
         <button class="primary" id="netStart">Bola rolando</button>
+        <button class="ghost" id="netGoHome">Ir pra casa (sem jogar)</button>
         <p id="netWait">Esperando o dono da sala começar…</p>
         <button class="ghost" id="netLeave">Sair da sala</button>
       </div>
@@ -1856,15 +1903,15 @@ function locomotion(p, ch, speed, hold) {
   const A = .44 + .56 * r, shift = Math.sin(T * .62) * idle;
   for (let i = 0; i < 2; i++) {
     const s = i ? -1 : 1, S = i ? 'R' : 'L', ph = sn * s, c = cs * s, swing = Math.max(0, c), push = Math.max(0, -c);
-    set3(p['th' + S], (-ph * A - .13 * r - swing * .22 * r) * w - Math.max(0, shift * s) * .1, 0, s * (.028 + idle * .025) - shift * .03);
+    set3(p['th' + S], (-ph * A - .13 * r - swing * .22 * r) * w - Math.max(0, shift * s) * .1, 0, s * (.012 + idle * .04) - shift * .03);
     set3(p['kn' + S], lerp(.03 + Math.max(0, shift * s) * .22, .1 + .22 * r + swing * swing * (.95 + 1.15 * r) + push * .1, w), 0, 0);
     set3(p['ft' + S], (-.14 * ph + swing * .38 - push * Math.max(0, -ph) * .3) * w - Math.max(0, shift * s) * .1, 0, shift * .03);
-    set3(p['sh' + S], ph * (.4 + .68 * r) * w + br * .025 * idle - .08 * r, -s * .1 * r, s * (.09 + .07 * r + br * .012 * idle));
+    set3(p['sh' + S], ph * (.4 + .68 * r) * w + br * .025 * idle - .08 * r, 0, s * (.1 + .02 * r + br * .012 * idle));
     set3(p['el' + S], -(.16 + 1.2 * r + .18 * w + Math.max(0, -ph) * (.3 + .35 * r) * w), 0, -s * .04);
   }
-  set3(p.spine, .03 + .2 * r + br * .014 * idle + Math.abs(cs) * .025 * w, -sn * (.1 + .09 * r) * w, shift * .028);
-  set3(p.hips, 0, sn * (.1 + .06 * r) * w, cs * .035 * w - shift * .045);
-  set3(p.head, -.1 * r - br * .008 * idle, sn * .06 * w + Math.sin(T * .47) * Math.sin(T * .23) * .45 * idle, -cs * .015 * w);
+  set3(p.spine, .03 + .2 * r + br * .014 * idle + Math.abs(cs) * .02 * w, -sn * (.06 + .05 * r) * w, shift * .028);
+  set3(p.hips, 0, sn * (.06 + .03 * r) * w, cs * .012 * w - shift * .045);
+  set3(p.head, -.1 * r - br * .008 * idle, sn * .015 * w + Math.sin(T * .47) * Math.sin(T * .23) * .45 * idle, 0);
   p.air = Math.abs(cs) * .075 * r;
   /* parado: de vez em quando coça a cabeça, alonga ou ajeita o short */
   if (idle > .85 && !hold && ch.ball < .05 && ch.ready < .05) {
@@ -1891,14 +1938,25 @@ function locomotion(p, ch, speed, hold) {
 const hop = (t, a, b) => { const u = (t - a) / (b - a); return u > 0 && u < 1 ? 4 * u * (1 - u) : 0; };
 const ANIM = {
   kick(p, t, T, d) {
-    const w = win(t, 0, 1, .12), back = smooth(t / .3), go = smooth((t - .3) / .17), end = smooth((t - .62) / .38), k = d.power ?? .6;
-    apply(p, { thR: [lerp(lerp(0, .75 + .45 * k, back), -1.0 - .7 * k, go) + end * .85, .1, -.08 + go * .14], knR: [lerp(lerp(.2, 1.6 + .45 * k, back), .08, go) + end * .35, 0, 0], ftR: [.55, 0, 0],
-      thL: [-.22, 0, .1], knL: [.38 - go * .2, 0, 0], ftL: [-.1, 0, 0], shL: [-1.15 * go + .2, 0, 1.15 - go * .4], shR: [lerp(.4, .95, go), 0, -.85], elL: [-.35, 0, 0], elR: [-.4, 0, 0],
-      hips: [0, lerp(-.35, .32, go), 0], spine: [lerp(.26, -.24 * k, go), lerp(-.38, .42, go), .1], head: [.24, 0, 0], air: go * (1 - end) * .11 * k, bz: .07 }, w);
+    const k = d.power ?? .6, w = win(t, 0, 1, .1), wind = smooth(t / .3), hit = smooth((t - .3) / .1), fol = smooth((t - .46) / .26), rec = smooth((t - .78) / .22);
+    const swing = lerp(lerp(0, .8 + .5 * k, wind), -1.15 - .75 * k, hit) + fol * .55 - rec * .2;
+    const kn = lerp(lerp(.25, 1.75 + .4 * k, wind), .06, hit) + fol * .55 - rec * .3;
+    const load = wind * (1 - hit);
+    apply(p, {
+      thR: [swing, .06 + hit * .05, -.07 + hit * .1], knR: [kn, 0, 0], ftR: [.5 + hit * .2 - fol * .5, 0, 0],
+      thL: [-.28 + load * -.12 + hit * .22, 0, .08], knL: [.3 + load * .4 - hit * .28 + fol * .1, 0, 0], ftL: [-.12, 0, 0],
+      shL: [lerp(.35, -1.05, hit) * (1 - fol * .5), 0, .95 - hit * .25], shR: [lerp(-.35, .75, hit), 0, -.8], elL: [-.5, 0, 0], elR: [-.45, 0, 0],
+      hips: [0, lerp(-.3, .3, hit) - fol * .08, 0], spine: [lerp(.1 - wind * .08, -.2 * k - .04, hit) + fol * .1, lerp(-.34, .38, hit), 0],
+      head: [.16 - hit * .12, -lerp(-.2, .15, hit), 0], air: hit * (1 - rec) * .09 * k + fol * (1 - rec) * .03
+    }, w);
   },
   pass(p, t) {
-    const w = win(t, 0, 1, .15), go = smooth((t - .25) / .25);
-    apply(p, { thR: [lerp(.55, -.8, go), -.75, -.14], knR: [lerp(.75, .12, go), 0, 0], thL: [-.12, 0, .07], knL: [.28, 0, 0], shL: [-.5, 0, .75], shR: [.45, 0, -.55], hips: [0, -.15 + go * .2, 0], spine: [.2, -.1 + go * .2, .06], head: [.2, 0, 0] }, w);
+    const w = win(t, 0, 1, .13), wind = smooth(t / .3), go = smooth((t - .3) / .14), rec = smooth((t - .8) / .2);
+    apply(p, {
+      thR: [lerp(lerp(0, .5, wind), -.85, go) + rec * .5, -.8, -.14], knR: [lerp(lerp(.2, .85, wind), .14, go) + (1 - go) * 0, 0, 0], ftR: [.1, -.35, 0],
+      thL: [-.2, 0, .07], knL: [.34 + wind * .16 - go * .12, 0, 0], shL: [-.35, 0, .75], shR: [.35 * go + .1, 0, -.6],
+      hips: [0, -.2 + go * .22, 0], spine: [.22, -.12 + go * .22, .0], head: [.28, 0, 0]
+    }, w);
   },
   bote(p, t) { apply(p, { thR: [-1.15, 0, -.1], knR: [.18, 0, 0], thL: [.35, 0, .15], knL: [.75, 0, 0], spine: [.4, 0, 0], shL: [.2, 0, 1.1], shR: [-.5, 0, -.9], head: [.05, 0, 0] }, win(t, 0, 1, .18)); },
   carrinho(p, t) { apply(p, { bx: -1.2, thR: [-.35, 0, -.05], knR: [.04, 0, 0], thL: [-.05, 0, .25], knL: [1.5, 0, 0], spine: [.45, .2, 0], head: [.55, 0, 0], shL: [.65, 0, 1.0], shR: [-.2, 0, -.8], elL: [-.2, 0, 0] }, win(t, 0, 1, .2)); },
@@ -1987,6 +2045,10 @@ const ANIM = {
   sit(p, t, T) { apply(p, { thL: [-1.5, 0, .2], thR: [-1.5, 0, -.2], knL: [1.45, 0, 0], knR: [1.35, 0, 0], ftL: [.05, 0, 0], ftR: [0, 0, 0], spine: [-.14 + Math.sin(T * 2) * .01, 0, 0], head: [.06, Math.sin(T * .4) * .1, 0], shL: [-.35, 0, .2], shR: [-.35, 0, -.2], elL: [-.85, 0, 0], elR: [-.85, 0, 0] }, 1); },
   cook(p, t, T) { apply(p, { shR: [-.75, 0, -.1], elR: [-1.0 + Math.sin(T * 5) * .2, 0, Math.cos(T * 5) * .25], shL: [-.3, 0, .15], elL: [-.7, 0, 0], head: [.25, 0, 0], spine: [.08, 0, 0] }, 1); },
   wave(p, t, T) { apply(p, { shR: [-.15, 0, -2.55], elR: [0, 0, -.35 + Math.sin(T * 11) * .55], head: [-.12, 0, Math.sin(T * 5.5) * .08], shL: [-.2, 0, .2], spine: [0, 0, Math.sin(T * 5.5) * .05] }, win(t, 0, 1, .12)); },
+  sleep(p, t, T) {
+    const b = Math.sin(T * 1.6) * .02;
+    apply(p, { bx: -1.5, air: .02, thL: [-.1, 0, .12], thR: [-.05, 0, -.12], knL: [.2, 0, 0], knR: [.35, 0, 0], shL: [-.2, 0, .3], shR: [.1, 0, -.35], elL: [-.5, 0, 0], elR: [-.9, 0, 0], head: [.05, .35, .15], spine: [b, 0, 0] }, 1);
+  },
   drink(p, t, T) {
     const up = win(t, .15, .4, .15) * (1 - win(t, .75, .95, .1)), g = Math.sin(T * 9) * .03 * up;
     apply(p, { shR: [-1.9 * up, 0, -.3 * up], elR: [-2.0 * up, 0, 0], shL: [-.25 * up, 0, .2], head: [-.42 * up + g, 0, 0], spine: [-.1 * up, 0, 0] }, 1);
@@ -2441,46 +2503,77 @@ const Camp = {
 /* ===== Casa: beber água, geladeira, cochilo e videogame ===== */
 const Casa = {
   playing: false, glasses: 0, snack: 0, g: null, raf: 0, cv: null, cx: null, keys: {}, mirrorT: 0,
-  action() {
-    if (S.state !== 'house' || this.playing) return null;
-    const d = (x, z) => Math.hypot(me.x - x, me.z - z);
-    if (me.sitting || d(-3.1, -11.3) < 1.5) return { label: 'Jogar videogame', run: () => this.open() };
+  SEATS: [[-3.12, -12.35], [-3.12, -11.3], [-3.12, -10.25]],
+  LABEL: { game: 'Jogar videogame', water: 'Beber água', fridge: 'Abrir a geladeira', nap: 'Dormir na cama' },
+  /* o que dá pra fazer onde a pessoa está */
+  kinds(p) {
+    if (S.state !== 'house') return null;
+    if (p.loop === 'sleep') return null;
+    const d = (x, z) => Math.hypot(p.x - x, p.z - z);
+    if (d(-3.1, -11.3) < 1.7) return 'game';
     const w = d(1.8, -15.2), f = d(3.2, -15.0), b = d(-2.6, -14.4);
-    if (w < 1.6 && w <= f) return { label: 'Beber água', run: () => this.drink() };
-    if (f < 1.6) return { label: 'Abrir a geladeira', run: () => this.fridge() };
-    if (b < 1.7) return { label: 'Tirar um cochilo', run: () => this.nap() };
+    if (w < 1.6 && w <= f) return 'water';
+    if (f < 1.6) return 'fridge';
+    if (b < 1.7) return 'nap';
     return null;
   },
-  face(x, z) { me.yaw = Math.atan2(x - me.x, z - me.z); },
-  drink() {
-    this.face(1.8, -15.6);
-    me.action = { name: 'drink', t: 0, dur: 2.4, mid: () => { Sound.pop(); } };
-    later(.9, () => Sound.tone(520, .12, .08, 'sine', 380)); later(1.3, () => Sound.tone(460, .12, .08, 'sine', 340)); later(1.7, () => Sound.tone(420, .12, .08, 'sine', 320));
-    later(2.4, () => {
-      this.glasses++;
-      const t = this.glasses === 1 ? 'Ahh, água gelada!' : this.glasses < 4 ? 'Mais um copo, hidratado!' : this.glasses === 4 ? 'Já bebi demais, haha!' : 'Vou ao banheiro já já...';
-      say(me, t, false, 2.2);
-      if (this.glasses === 3) say(people.mae, 'Isso, filho, bebe água que faz bem!', true, 3);
-    });
+  action() {
+    if (this.playing || (S.home ? false : false)) return null;
+    const k = this.kinds(me); if (!k) return null;
+    return { label: this.LABEL[k], run: () => this.go(k) };
   },
-  fridge() {
-    this.face(3.42, -15.4);
-    const L = ['Suco de laranja gelado!', 'Um pedaço de melancia, hmm!', 'Sorvete de coco, que delícia!', 'Pão com queijo, bom demais!', 'Gelatina de uva!'];
-    const t = L[this.snack++ % L.length];
-    Sound.door && Sound.door();
-    me.action = { name: 'drink', t: 0, dur: 2.2, mid: () => { Sound.pop(); } };
-    later(2.2, () => say(me, t, false, 2.4));
+  /* quem aperta o botão: o convidado pede ao dono da sala */
+  go(k) {
+    if (Net.guest) { Net.send({ t: 'h', a: k }); if (k === 'game') this.open(); return; }
+    this.act(me, k); if (k === 'game') this.open();
   },
-  nap() {
-    me.action = { name: 'crouch', t: 0, dur: 1 };
-    const f = $('fade'); f.hidden = false; requestAnimationFrame(() => f.classList.add('on'));
-    say(me, 'Zzz... só 5 minutinhos...', false, 2);
-    later(2.6, () => { f.classList.remove('on'); say(me, 'Que sono bom! Bora jogar!', false, 2.4); later(.6, () => { f.hidden = true; }); });
+  /* vale pra todo mundo e roda só em quem manda na partida */
+  act(p, k) {
+    if (S.state !== 'house' || p.action || this.kinds(p) !== k) return;
+    const mine = p === me;
+    if (k === 'game') { this.sit(p, 'sit'); return; }
+    if (k === 'nap') { this.sit(p, 'sleep'); if (mine) say(me, 'Zzz... só 5 minutinhos...', false, 2.4); return; }
+    if (p.sitting) this.stand(p);
+    const t = k === 'water' ? [1.8, -15.6] : [3.42, -15.4];
+    p.yaw = Math.atan2(t[0] - p.x, t[1] - p.z); p.vx = p.vz = 0;
+    p.action = { name: 'drink', t: 0, dur: k === 'water' ? 2.4 : 2.2 };
+    if (mine) {
+      if (k === 'fridge') Sound.door();
+      const L = ['Suco de laranja gelado!', 'Um pedaço de melancia, hmm!', 'Sorvete de coco, que delícia!', 'Pão com queijo, bom demais!', 'Gelatina de uva!'];
+      later(.9, () => Sound.tone(520, .12, .08, 'sine', 380)); later(1.3, () => Sound.tone(460, .12, .08, 'sine', 340)); later(1.7, () => Sound.tone(420, .12, .08, 'sine', 320));
+      later(2.3, () => {
+        if (k === 'water') { this.glasses++; say(me, this.glasses === 1 ? 'Ahh, água gelada!' : this.glasses < 4 ? 'Mais um copo, hidratado!' : this.glasses === 4 ? 'Já bebi demais, haha!' : 'Vou ao banheiro já já...', false, 2.2); if (this.glasses === 3) say(people.mae, 'Isso, filho, bebe água que faz bem!', true, 3); }
+        else say(me, L[this.snack++ % L.length], false, 2.4);
+      });
+    }
   },
+  sit(p, loop) {
+    let s;
+    if (loop === 'sleep') s = { x: -2.85, z: -14.8, y: .62, yaw: Math.PI / 2, loop, out: [-1.9, -13.7] };
+    else {
+      const used = KEYS.map(k => people[k]).filter(q => q !== p && q.sitting && q.seat && q.seat.loop === 'sit').map(q => q.seat.z);
+      const free = this.SEATS.filter(c => !used.some(u => Math.abs(u - c[1]) < .3)).sort((a, b) => Math.abs(a[1] - p.z) - Math.abs(b[1] - p.z))[0] || this.SEATS[1];
+      s = { x: free[0], z: free[1], y: .15, yaw: Math.PI / 2, loop, out: [-2.3, free[1]] };
+    }
+    p.seat = s; p.sitting = true; p.loop = loop; p.x = s.x; p.z = s.z; p.yaw = s.yaw; p.vx = p.vz = 0; p.y = s.y;
+  },
+  stand(p) { const o = p.seat ? p.seat.out : [-2.3, p.z]; p.sitting = false; p.loop = null; p.seat = null; p.x = o[0]; p.z = o[1]; },
+  /* começa a casa (sozinho ou com amigos) */
+  enter(humans) {
+    Sound.init(); ui.screen(null); resetScene(); setTeams([[], []]);
+    setState('house'); S.home = true; S.paused = false; S.rot = false; S.doorOpen = false;
+    const spots = { me: [-.8, -9.6], bia: [.9, -10.4], juninho: [.4, -12.6], pedrinho: [-1.6, -12.9] };
+    for (const k of KEYS) { const p = people[k], c = spots[k]; place(p, c[0], c[1], Math.PI / 2, 0); p.user = humans.includes(k); p.sitting = false; p.seat = null; p.pad = noPad(); p.loop = null; }
+    me.ch.J.chinL.visible = me.ch.J.chinR.visible = false;
+    ball.x = -1.05; ball.y = .15 + BR; ball.z = -13.9; ball.vx = ball.vy = ball.vz = 0;
+    ui.objective(humans.length > 1 ? 'Na casa: bebe água, joga videogame ou dorme com os amigos.' : 'Na casa: bebe água, joga videogame ou dorme.');
+    cam.snap = true; Sound.pop();
+  },
+  /* sair da casa: solo volta pro início, online o dono volta pra sala */
+  exit() { if (Net.on && Net.host) return Net.toLobby(); if (Net.on) return; this.close(); S.paused = false; toTitle(); cam.snap = true; },
   /* ---------- videogame: hóquei de mesa ---------- */
   open() {
     if (S.state !== 'house') return;
-    me.sitting = true; me.x = -3.12; me.z = -11.3; me.yaw = Math.PI / 2;
     this.playing = true; this.cv = $('tvCanvas'); this.cx = this.cv.getContext('2d');
     $('tvGame').hidden = false; this.reset(true); Sound.pop(); input.reset();
     $('tvMsg').textContent = 'Arraste o dedo ou use as setas para mover.';
@@ -2558,8 +2651,10 @@ const Casa = {
     const at = e => { const r = cv.getBoundingClientRect(); this.g.tx = clamp((e.clientX - r.left) / r.width * 320, 14, 150); this.g.ty = clamp((e.clientY - r.top) / r.height * 180, 14, 166); };
     cv.addEventListener('pointerdown', e => { if (this.g) { at(e); cv.setPointerCapture(e.pointerId); } });
     cv.addEventListener('pointermove', e => { if (this.g && (e.buttons || e.pointerType === 'touch')) at(e); });
+    $('homeBtn').addEventListener('click', () => { Sound.init(); Sound.pop(); goLandscape(); takeNames(); this.enter(['me']); });
+    $('homeExit').addEventListener('click', () => { Sound.pop(); this.exit(); });
     $('tvExit').addEventListener('click', () => { Sound.pop(); this.close(); });
-    addEventListener('keydown', e => { if (!this.playing) return; this.keys[e.code] = true; if (e.code === 'Escape') this.close(); if (e.code.startsWith('Arrow')) e.preventDefault(); }, true);
+    addEventListener('keydown', e => { if (!this.playing) return; this.keys[e.code] = true; if (e.code === 'Escape') { this.close(); e.stopImmediatePropagation(); e.preventDefault(); } if (e.code.startsWith('Arrow')) e.preventDefault(); }, true);
     addEventListener('keyup', e => { this.keys[e.code] = false; }, true);
   }
 };
@@ -2741,7 +2836,7 @@ function dressUp() {
 }
 function resetScene() {
   Camp.leave(); Replay.clear(); S.broken = [];
-  setMap('rua'); Weather.set(false); S.pen = null; S.spot.visible = false;
+  setMap('rua'); Weather.set(false); S.pen = null; S.home = false; S.spot.visible = false;
   S.parts.length = 0; clearTags(); Crowd.reset(); applyNames();
   ball.owner = null; ball.script = false; ball.held = false; ball.vx = ball.vy = ball.vz = 0;
   goalChinelos.forEach(n => n.visible = false); markers.forEach(n => n.visible = false);
@@ -2788,6 +2883,7 @@ function say(p, text, voice = true, dur = 3) { ui.bubble(p, p.name, text, dur); 
 /* ---------- interação da história ---------- */
 function contextAction() {
   if (S.paused || me.action) return null;
+  if (S.state === 'house' && S.home) return Casa.action();
   if (S.state === 'house') {
     if (!ball.held && Math.hypot(me.x - ball.x, me.z - ball.z) < 1.15) return { label: 'Pegar a bola', run: pickBall };
     const ca = Casa.action(); if (ca) return ca;
@@ -3176,11 +3272,11 @@ function updatePerson(p, dt) {
     userUpdate(p, dt);
   } else if (inMatch && S.state === 'play') aiUpdate(p, dt);
   else steer(p, 0, 0, 0, dt);
-  if (p.user && p.sitting) { if (S.state === 'house' && !Casa.playing && input.world().m > .2) { p.sitting = false; p.x = -2.35; } else { p.vx = p.vz = 0; } }
+  if (p.user && p.sitting) { const mv = p === me ? input.world().m : p.pad.m; if (S.state === 'house' && !(p === me && Casa.playing) && mv > .2) { if (p.seat) Casa.stand(p); else { p.sitting = false; p.x = -2.35; } } else { p.vx = p.vz = 0; } }
 
   const ox = p.x, oz = p.z;
   p.x += p.vx * dt; p.z += p.vz * dt;
-  if (p === me && (S.state === 'house' || S.state === 'street') && !p.sitting) collideStory(p, ox, oz);
+  if ((p === me || (S.home && p.user)) && (S.state === 'house' || S.state === 'street') && !p.sitting) collideStory(p, ox, oz);
   else if (inMatch || S.state === 'friend') { p.x = clamp(p.x, -XMAX, XMAX); p.z = clamp(p.z, -zMax(), zMax()); if (Field.net) netBlock(p, ox, oz); }
   const speed = Math.hypot(p.vx, p.vz);
   /* orientação */
@@ -3188,20 +3284,20 @@ function updatePerson(p, dt) {
     let want = null;
     if (speed > .35) want = Math.atan2(p.vx, p.vz);
     else if (inMatch && S.state !== 'goal' && S.state !== 'end' && ball.owner !== p) want = Math.atan2(ball.x - p.x, ball.z - p.z);
-    else if ((S.state === 'house' || S.state === 'title') && (p.id === 'bia' || p.id === 'juninho' || p.id === 'pedrinho')) want = Math.atan2(0 - p.x, -8.6 - p.z);
+    else if (!S.home && (S.state === 'house' || S.state === 'title') && (p.id === 'bia' || p.id === 'juninho' || p.id === 'pedrinho')) want = Math.atan2(0 - p.x, -8.6 - p.z);
     else if ((S.state === 'street') && p.team < 0 && p !== me && p.id !== 'mae') want = Math.atan2(me.x - p.x, me.z - p.z);
-    if (want !== null) p.yaw += angDiff(p.yaw, want) * (1 - Math.exp(-dt * (p.user ? 13 : 9)));
+    if (want !== null) p.yaw += angDiff(p.yaw, want) * (1 - Math.exp(-dt * (p.user ? 22 : 16)));
   }
-  const gy = p === me && p.sitting ? .15 : Field.curb && p.z < -7.9 && Math.abs(p.x) < 4.2 ? .15 : Field.curb && Math.abs(p.x) > 14.5 ? .14 : groundY(p.z);
+  const gy = p.sitting ? (p.seat ? p.seat.y : .15) : Field.curb && p.z < -7.9 && Math.abs(p.x) < 4.2 ? .15 : Field.curb && Math.abs(p.x) > 14.5 ? .14 : groundY(p.z);
   p.y = damp(p.y, gy, 18, dt);
   const ch = p.ch; ch.node.at(p.x, p.y, p.z); ch.node.r[1] = p.yaw;
   let act = p.action;
-  if (!act && p.sitting) act = { name: 'sit', t: 1, dur: 2 };
+  if (!act && p.sitting) act = { name: p.seat && p.seat.loop === 'sleep' ? 'sleep' : 'sit', t: 1, dur: 2 };
   if (!act && p.loop) act = { name: p.loop, t: 1, dur: 2 };
   const ph = Math.floor(ch.phase / Math.PI);
   /* inclina nas curvas e arrancadas, protege a bola e fica em posição de marcação */
   const turn = a ? 0 : angDiff(prevYaw, p.yaw) / dt, playing = S.state === 'play' && p.team >= 0;
-  ch.lean = damp(ch.lean, clamp(turn * speed * .014, -.24, .24), 7, dt);
+  ch.lean = damp(ch.lean, clamp(turn * speed * .006, -.09, .09), 8, dt);
   ch.accel = damp(ch.accel, a ? 0 : clamp((speed - prevSpeed) / dt * .017, -.13, .15), 6, dt);
   const carrying = S.state === 'car' && ball.owner === p;
   ch.ball = damp(ch.ball, ball.owner === p && !carrying ? 1 : 0, 8, dt);
@@ -3757,7 +3853,7 @@ const Natal = {
 /* ===== Multiplayer online e chat de voz =====
    O celular de quem cria a sala roda a partida. Os outros mandam os comandos
    e recebem de volta as posições (ligação direta entre os aparelhos, via PeerJS). */
-const NET_VER = 3, ROOM = 'peladadechinelo-v1-', MAX_PEOPLE = 4;
+const NET_VER = 4, ROOM = 'peladadechinelo-v1-', MAX_PEOPLE = 4;
 const PEER_URLS = [
   'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
   'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',
@@ -3791,6 +3887,7 @@ const Net = {
     $('netInvite').addEventListener('click', () => this.invite());
     $('netSwap').addEventListener('click', () => { Sound.pop(); if (this.host) { this.swap('me'); this.roster(); } else this.send({ t: 'swap' }); });
     $('netStart').addEventListener('click', () => { Sound.init(); goLandscape(); this.start(); });
+    $('netGoHome').addEventListener('click', () => { Sound.init(); goLandscape(); this.startHome(); });
     for (const id of ['netMic', 'bMic']) $(id).addEventListener('click', e => { Sound.init(); this.toggleMic(); e.currentTarget.blur(); });
     for (const key of NET_KEYS)
       for (const b of document.querySelectorAll(`[data-net-${key}]`)) b.addEventListener('click', () => {
@@ -3826,7 +3923,7 @@ const Net = {
     $('netStart').disabled = !!V.full;
     for (const key of NET_KEYS)
       for (const b of document.querySelectorAll(`[data-net-${key}]`)) { b.setAttribute('aria-pressed', String(b.getAttribute(`data-net-${key}`) === String(V.cfg[key]))); b.disabled = !this.host; }
-    $('netStart').hidden = !this.host; $('netWait').hidden = this.host;
+    $('netStart').hidden = $('netGoHome').hidden = !this.host; $('netWait').hidden = this.host;
     this.micLabel();
   },
   invite() {
@@ -3971,6 +4068,7 @@ const Net = {
     else if (d.t === 'c' && this.playing && p.team >= 0 && d.c) {
       const c = d.c; command(p, { c: String(c.c), k: String(c.k), z: num(c.z, -1, 1), p: num(c.p, .12, 1, .5), i: cleanPad(c.i), a: String(c.a), u: num(c.u, -1.3, 1.3), v: num(c.v, 0, 1.3), chip: !!c.chip });
     }
+    else if (d.t === 'h' && this.playing && S.home) Casa.act(p, String(d.a).slice(0, 8));
     else if (d.t === 'bye') this.drop(link);
   },
   drop(link) {
@@ -4040,6 +4138,13 @@ const Net = {
     const data = this.startData();
     this.events = []; this.send(data); this.begin(data); this.playing = true; this.roster(); if (this.matchCfg.mode === 'pen') penStart(); else kickoff(0);
   },
+  /* todo mundo vai pra casa, sem partida */
+  startHome() {
+    if (!this.host) return;
+    this.playing = false; this.first = this.lineup(); this.names = this.allNames(); this.looks = this.allLooks(); this.matchShirt = S.shirt;
+    this.matchCfg = { ...this.cfg, mode: 'casa' };
+    const data = this.startData(); this.events = []; this.send(data); this.begin(data); this.playing = true; this.roster();
+  },
   begin(d) {
     this.menu = false; this.weak = false; this.snap = null; this.partyKey = null; this.lastSnap = Date.now(); this.names = d.names; this.looks = d.looks || {};
     me = people.me; resetScene(); S.paused = false; S.doorOpen = true; W.door.r[1] = 1.9; dog.node.at(-14.9, .14, -3.4); dog.node.r[1] = 1.2;
@@ -4047,6 +4152,7 @@ const Net = {
     if (d.cfg.mode === 'camp') S.camp = { i: clamp(d.cfg.phase | 0, 0, 2), foes: d.lineup[1] };
     for (const k of KEYS) { const p = people[k]; p.user = d.humans.includes(k); p.pad = noPad(); }
     me = people[this.myKey];
+    if (d.cfg.mode === 'casa') { applyNames(); dressUp(); Casa.enter(d.humans); if (this.guest) this.playing = true; this.hard = true; $('bMic').hidden = false; return; }
     setupMatch(d.lineup, d.order, d.shirt);
     if (this.guest) {
       const pen = d.cfg.mode === 'pen';
@@ -4182,7 +4288,7 @@ const Net = {
       }
       this.events = [];
     } else {
-      const i = packPad(this.menu || me.team < 0 ? noPad() : input.world()), key = i.join();
+      const i = packPad(this.menu || Casa.playing || (me.team < 0 && !S.home) ? noPad() : input.world()), key = i.join();
       if (key !== this.lastSent || this.idle > .25) { this.lastSent = key; this.idle = 0; this.send({ t: 'i', i }); }
     }
   },
@@ -4874,6 +4980,154 @@ const Crowd = {
     }
   }
 };
+/* ===== Amigos: lista, quem está online e convite pra jogar =====
+   Cada aparelho tem um código de amigo e fica "atendendo" com ele enquanto o jogo está aberto.
+   Pra saber se um amigo está online, o jogo tenta falar com o código dele. */
+const FR_PREFIX = ROOM + 'F', FR_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const Amigos = {
+  me: '', list: [], pend: [], peer: null, status: {}, waits: new Map(), poll: 0, barT: 0, ready: false, called: {}, retry: 0,
+  init() {
+    if (!window.PELADA_ONLINE) return;
+    let c = load('pelada-fid'); if (!/^[A-Z0-9]{6}$/.test(c || '')) { c = Array.from({ length: 6 }, () => pick(FR_CH.split(''))).join(''); store('pelada-fid', c); }
+    this.me = c;
+    try { this.list = JSON.parse(load('pelada-friends') || '[]').filter(f => f && /^[A-Z0-9]{6}$/.test(f.code)).slice(0, 30).map(f => ({ code: f.code, name: cleanName(f.name), custom: !!f.custom })); } catch (e) {}
+    $('friendsBtn').hidden = false; $('frMy').textContent = this.me;
+    $('friendsBtn').addEventListener('click', () => { Sound.init(); Sound.pop(); takeNames(); this.open(); });
+    $('netFriends').addEventListener('click', () => { Sound.pop(); this.open(); });
+    $('frBack').addEventListener('click', () => { Sound.pop(); this.close(); });
+    $('frRoom').addEventListener('click', () => { Sound.pop(); this.close(); });
+    $('frAdd').addEventListener('click', () => this.addTyped());
+    $('frCode').addEventListener('keydown', e => { if (e.code === 'Enter') this.addTyped(); });
+    $('frShare').addEventListener('click', () => this.share());
+    $('inviteNo').addEventListener('click', () => { Sound.pop(); this.hideBar(); });
+    $('inviteGo').addEventListener('click', () => this.go());
+    setTimeout(() => this.start(), 2500);
+  },
+  save() { store('pelada-friends', JSON.stringify(this.list.map(f => ({ code: f.code, name: f.name, custom: f.custom })))); },
+  msg(t) { const e = $('frMsg'); e.textContent = t || ''; e.hidden = !t; },
+  /* ---------- ficar atendendo ---------- */
+  start() {
+    if (this.peer) return;
+    Net.library().then(() => this.register()).catch(() => { this.retry = setTimeout(() => this.start(), 30000); });
+  },
+  register() {
+    const peer = new Peer(FR_PREFIX + this.me); this.peer = peer;
+    const again = ms => { if (this.peer !== peer) return; this.peer = null; this.ready = false; try { peer.destroy(); } catch (e) {} clearTimeout(this.retry); this.retry = setTimeout(() => this.start(), ms); };
+    peer.on('open', () => { this.ready = true; if (!$('s-friends').hidden) this.refresh(); });
+    peer.on('connection', c => { c.on('data', d => this.recv(c, d)); });
+    peer.on('disconnected', () => setTimeout(() => { if (this.peer === peer && !peer.destroyed) try { peer.reconnect(); } catch (e) {} }, 2000));
+    peer.on('close', () => again(8000));
+    peer.on('error', e => {
+      if (e.type === 'unavailable-id') return again(30000);
+      if (e.type === 'peer-unavailable') { const m = /peer ([\w-]+)/.exec(e.message || ''); const f = m && this.waits.get(m[1]); if (f) f(null); return; }
+      if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) again(15000);
+    });
+  },
+  /* manda uma mensagem pro código de um amigo; devolve a resposta ou null se não está online */
+  probe(code, msg) {
+    return new Promise(res => {
+      const p = this.peer; if (!p || p.destroyed || p.disconnected || !this.ready) return res(null);
+      const id = FR_PREFIX + code; let done = false, c;
+      const fin = v => { if (done) return; done = true; clearTimeout(t); if (this.waits.get(id) === fin) this.waits.delete(id); try { c && c.close(); } catch (e) {} res(v); };
+      const t = setTimeout(() => fin(null), 7000); this.waits.set(id, fin);
+      try { c = p.connect(id, { reliable: true, serialization: 'json' }); } catch (e) { return fin(null); }
+      c.on('open', () => { try { c.send(msg); } catch (e) { fin(null); } });
+      c.on('data', d => fin(d && typeof d === 'object' ? d : null)); c.on('error', () => fin(null));
+    });
+  },
+  recv(c, d) {
+    if (!d || typeof d !== 'object') return;
+    const code = String(d.code || '').toUpperCase(); if (!/^[A-Z0-9]{6}$/.test(code) || code === this.me) return;
+    const name = cleanName(d.name), f = this.list.find(x => x.code === code), say = o => { try { c.send(o); } catch (e) {} };
+    if (d.t === 'who') {
+      if (f) { if (!f.custom && f.name !== name) { f.name = name; this.save(); } }
+      else if (!this.pend.some(x => x.code === code) && this.pend.length < 6) this.pend.push({ code, name });
+      say({ t: 'me', code: this.me, name: S.name }); this.draw();
+    } else if (d.t === 'inv') {
+      const room = String(d.room || '').toUpperCase(); if (!f || !/^[A-Z0-9]{5}$/.test(room)) return;
+      say({ t: 'ok', code: this.me, name: S.name }); this.bar(f, room);
+    }
+  },
+  /* ---------- aviso de convite ---------- */
+  bar(f, room) {
+    if (Net.on && Net.code === room) return;
+    this.room = room; $('inviteTxt').textContent = `${f.name} te chamou pra jogar!`; $('inviteBar').hidden = false;
+    Sound.pop(); try { navigator.vibrate && navigator.vibrate([140, 70, 140]); } catch (e) {}
+    clearTimeout(this.barT); this.barT = setTimeout(() => this.hideBar(), 60000);
+  },
+  hideBar() { clearTimeout(this.barT); $('inviteBar').hidden = true; },
+  go() {
+    const room = this.room; this.hideBar(); if (!room) return; Sound.init(); Sound.pop(); goLandscape();
+    if (Net.on) Net.leave(); else if (S.state !== 'title') { S.paused = false; toTitle(); cam.snap = true; }
+    Net.open(); Net.join(room);
+  },
+  /* ---------- tela ---------- */
+  open() {
+    ui.screen('friends'); this.msg(''); this.draw(); this.refresh(); clearInterval(this.poll);
+    this.poll = setInterval(() => { if ($('s-friends').hidden) clearInterval(this.poll); else this.refresh(); }, 12000);
+  },
+  close() { clearInterval(this.poll); if (Net.on) Net.open(); else ui.screen('title'); },
+  refresh() {
+    if (!this.ready) { this.draw(); return; }
+    return Promise.all(this.list.map(f => this.probe(f.code, { t: 'who', code: this.me, name: S.name }).then(r => {
+      this.status[f.code] = !!(r && r.t === 'me');
+      if (r && r.t === 'me' && !f.custom) { const n = cleanName(r.name); if (n !== f.name) { f.name = n; this.save(); } }
+    }))).then(() => this.draw());
+  },
+  draw() {
+    $('frRoom').hidden = !Net.on; $('frMy').textContent = this.me;
+    const pe = $('frPend'); pe.textContent = '';
+    for (const p of this.pend) {
+      const li = document.createElement('li'); li.className = 'fr';
+      const b = document.createElement('b'); b.textContent = `${p.name} quer ser seu amigo`;
+      const ok = document.createElement('button'); ok.className = 'opt'; ok.textContent = 'Aceitar';
+      const no = document.createElement('button'); no.className = 'x'; no.textContent = '×'; no.setAttribute('aria-label', 'Recusar');
+      ok.addEventListener('click', () => { Sound.pop(); this.pend = this.pend.filter(x => x !== p); this.add(p.code, p.name, false); });
+      no.addEventListener('click', () => { this.pend = this.pend.filter(x => x !== p); this.draw(); });
+      li.append(b, ok, no); pe.appendChild(li);
+    }
+    const ul = $('frList'); ul.textContent = '';
+    if (!this.list.length) { const li = document.createElement('li'); li.className = 'fr none'; li.textContent = 'Ainda sem amigos. Peça o código do seu amigo e adicione aqui.'; ul.appendChild(li); }
+    for (const f of this.list) {
+      const on = !!this.status[f.code], li = document.createElement('li'); li.className = 'fr';
+      const dot = document.createElement('i'); dot.className = on ? 'dot on' : 'dot';
+      const b = document.createElement('b'); b.textContent = f.name;
+      const em = document.createElement('em'); em.textContent = on ? 'online' : this.ready ? 'offline' : 'conectando…';
+      const call = document.createElement('button'); call.className = 'opt call'; call.textContent = this.called[f.code] || 'Chamar'; call.disabled = !on || !!this.called[f.code];
+      const x = document.createElement('button'); x.className = 'x'; x.textContent = '×'; x.setAttribute('aria-label', 'Remover ' + f.name);
+      call.addEventListener('click', () => this.call(f)); x.addEventListener('click', () => { Sound.pop(); this.list = this.list.filter(y => y !== f); this.save(); this.draw(); });
+      li.append(dot, b, em, call, x); ul.appendChild(li);
+    }
+  },
+  addTyped() {
+    const code = $('frCode').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (code.length !== 6) return this.msg('O código de amigo tem 6 letras e números.');
+    if (code === this.me) return this.msg('Esse é o seu próprio código!');
+    $('frCode').value = ''; this.add(code, 'Amigo', false);
+  },
+  add(code, name, custom) {
+    if (this.list.some(f => f.code === code)) return this.msg('Esse amigo já está na lista.');
+    if (this.list.length >= 30) return this.msg('A lista está cheia.');
+    this.list.push({ code, name: cleanName(name), custom }); this.save(); this.msg('Amigo adicionado! Ele vai ver seu pedido quando estiver online.'); this.draw(); this.refresh();
+  },
+  async call(f) {
+    if (Net.guest) return this.msg('Só o dono da sala pode chamar. Peça pro dono.');
+    let fresh = false;
+    if (!Net.on) { this.msg('Criando a sala…'); await Net.create(); if (!Net.on) return this.msg('Não consegui criar a sala. Tente de novo.'); fresh = true; }
+    this.called[f.code] = 'Chamando…'; this.draw();
+    const r = await this.probe(f.code, { t: 'inv', code: this.me, name: S.name, room: Net.code });
+    this.called[f.code] = r && r.t === 'ok' ? 'Chamado ✓' : 'Não atendeu'; this.draw();
+    setTimeout(() => { delete this.called[f.code]; if (!$('s-friends').hidden) this.draw(); }, r ? 20000 : 4000);
+    if (r && r.t === 'ok') { this.msg(`${f.name} foi chamado! Quando ele entrar, ele aparece na sala.`); if (fresh) Net.open(); }
+    else this.msg(`${f.name} não respondeu. Ele precisa estar com o jogo aberto.`);
+  },
+  share() {
+    const text = `Bora jogar Pelada de Chinelo! Me adiciona como amigo com o código: ${this.me}`, url = `${location.origin}${location.pathname}`;
+    const copy = () => navigator.clipboard.writeText(`${text}\n${url}`).then(() => this.msg('Copiado! Cole no WhatsApp.'), () => this.msg(`Mande este código pro seu amigo: ${this.me}`));
+    if (navigator.share) navigator.share({ title: 'Pelada de Chinelo', text, url }).catch(e => { if (e.name !== 'AbortError') copy(); });
+    else copy();
+  }
+};
 /* ===== Interface e controles ===== */
 const bubbles = [];
 const ui = {
@@ -4934,7 +5188,7 @@ const ui = {
     $('endText').textContent = (S.rot ? ui.points() + '. ' : '') + (watch || draw ? '' : won ? 'Hoje o campo é seu. ' : 'Pede revanche! ') + `${n} pessoas pararam pra assistir.` + (Net.guest ? ' O dono da sala escolhe a revanche.' : '');
     $('stG').textContent = st.goals; $('stD').textContent = st.dribbles; $('stC').textContent = st.nutmegs; $('stR').textContent = st.steals;
     $('stRl').textContent = S.pen ? 'defesas' : 'roubadas';
-    $('again').hidden = $('again2').hidden = Net.guest;
+    $('again').hidden = $('again2').hidden = $('goHome').hidden = Net.guest;
     $('again').textContent = 'Revanche'; $('again2').textContent = Net.on ? 'Voltar pra sala' : 'Mudar times'; $('menu2').textContent = Net.on ? 'Sair da sala' : 'Voltar ao início';
     if (S.camp) Camp.endTexts(won);
     Net.menu = false; ui.screen('end');
@@ -5174,6 +5428,7 @@ function bindUI() {
   $('start').addEventListener('click', () => { Sound.init(); goLandscape(); takeNames(); startStory(); });
   $('quick').addEventListener('click', () => { Sound.init(); goLandscape(); takeNames(); startStory(); skipIntro(); });
   $('kick').addEventListener('click', () => { goLandscape(); startMatch(); });
+  $('goHome').addEventListener('click', () => { Sound.init(); Sound.pop(); goLandscape(); if (Net.on) Net.startHome(); else Casa.enter(['me']); });
   $('skip').addEventListener('click', () => { Sound.init(); skipIntro(); });
   $('bPause').addEventListener('click', () => setPause(true));
   $('bCam').addEventListener('click', e => { nextCam(); e.currentTarget.blur(); });
@@ -5204,7 +5459,7 @@ function hud(dt) {
   show('crowdChip', match && st !== 'replay' && !S.pen && !S.paused && !Net.menu);
   show('replayBar', live && st === 'replay'); if (st === 'replay') show('replaySkip', !Net.guest || S.chooser === me.id);
   if (match) text('crowdN', String(Crowd.count() + 2));
-  show('skip', live && (st === 'house' || st === 'street' || st === 'friend'));
+  show('skip', live && !S.home && (st === 'house' || st === 'street' || st === 'friend')); show('homeExit', live && !!S.home && st === 'house' && !Net.guest);
   const c = live ? contextAction() : null; show('action', !!c); if (c) text('action', c.label);
   if (playing) {
     const has = ball.owner === me, air = looseNear(me, 1.9, .6, 2.8), near = has || looseNear(me, 1.05, 0, 1), mate = mates(me).length > 0;
@@ -5277,7 +5532,7 @@ async function boot() {
   loadNames(); Look.load(); Camp.load(); Resume.load(); S.level = firstLevel();
   try { renderer = new Renderer($('gl'), S.level); renderer.setQuality(S.level); renderer.resizeCanvas(); initGame(renderer); setLevel(S.level); }
   catch (e) { console.error(e); $('loading').textContent = 'Este aparelho não conseguiu abrir os gráficos 3D (WebGL 2). Atualize o navegador ou abra em outro aparelho.'; return; }
-  bindUI(); $('loading').hidden = true; ui.screen('title'); Net.init();
+  bindUI(); $('loading').hidden = true; ui.screen('title'); Net.init(); Amigos.init();
   $('gl').addEventListener('webglcontextlost', e => { e.preventDefault(); Resume.save(true); $('loading').hidden = false; $('loading').textContent = 'Os gráficos pararam. Recarregando…'; setTimeout(() => location.reload(), 600); });
   const resize = () => R.resizeCanvas();
   window.addEventListener('resize', resize); if (window.ResizeObserver) new ResizeObserver(resize).observe($('gl'));
@@ -5304,7 +5559,7 @@ async function boot() {
   };
   requestAnimationFrame(loop);
 }
-window.__pelada = { doContext: () => doContext(), Casa, S, Replay, Gag, Camp, Weather, Look, endMatch: w => endMatch(w), update, hud, frame, setLevel, crowdCount: () => Crowd.count(), get Crowd() { return Crowd; }, get R() { return R; }, get W() { return W; }, get ball() { return ball; }, get me() { return me; }, get people() { return people; }, get cam() { return cam; }, get teams() { return teams; }, Net, command, draw: () => render(), startStory, skipIntro, startMatch, contextAction, dribble, lance, cross, celebrate, finishGoal, input };
+window.__pelada = { doContext: () => doContext(), Casa, Amigos, S, Replay, Gag, Camp, Weather, Look, endMatch: w => endMatch(w), update, hud, frame, setLevel, crowdCount: () => Crowd.count(), get Crowd() { return Crowd; }, get R() { return R; }, get W() { return W; }, get ball() { return ball; }, get me() { return me; }, get people() { return people; }, get cam() { return cam; }, get teams() { return teams; }, Net, command, draw: () => render(), startStory, skipIntro, startMatch, contextAction, dribble, lance, cross, celebrate, finishGoal, input };
 boot();
 </script>
 
