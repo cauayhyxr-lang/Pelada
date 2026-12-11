@@ -35,6 +35,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 #score .tm{display:flex;align-items:center;gap:8px;padding:2px 12px}
 #score .tm i{width:14px;height:22px;border-radius:3px;background:var(--c)}
 #score .tm span{font:26px var(--display);font-variant-numeric:tabular-nums}
+#pad.gk #bDrib,#pad.gk #bGol{display:none}
 #goalTo{display:flex;align-items:center;padding:0 9px;background:var(--chalk);color:var(--ink);font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.06em}
 #tools{position:absolute;top:calc(60px + var(--it));right:calc(10px + var(--ir));display:flex;gap:6px}
 .tool{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-size:15px;font-weight:600;min-width:44px;min-height:34px}
@@ -396,6 +397,7 @@ input[type=text]{font:600 22px var(--ui);color:var(--ink);background:var(--chalk
           <button class="opt" data-mode="1v2" aria-pressed="false"><strong>1 x 2</strong><span id="m12">Desafio: você contra dois</span></button>
           <button class="opt" data-mode="1v1" aria-pressed="false"><strong>1 x 1</strong><span id="m11">Mano a mano</span></button>
           <button class="opt" data-mode="rod" aria-pressed="false"><strong>Rodízio</strong><span id="mrod">1 x 2 trocando de time a cada gol</span></button>
+          <button class="opt" data-mode="gk" aria-pressed="false"><strong>Goleiro</strong><span id="mgk">Você é o goleiro: defenda 90s contra Bia e Juninho</span></button>
           <button class="opt" data-mode="pen" aria-pressed="false"><strong>Pênaltis</strong><span id="mpen">Bata e defenda as cobranças</span></button>
         </div>
       </div>
@@ -405,7 +407,7 @@ input[type=text]{font:600 22px var(--ui);color:var(--ink);background:var(--chalk
         <span class="lab">Tempo</span>
         <div class="row"><button class="opt" data-weather="sol" aria-pressed="true">Sol</button><button class="opt" data-weather="chuva" aria-pressed="false">Chuva e lama</button><button class="opt" data-weather="natal" aria-pressed="false">Natal</button></div>
         <span class="lab" id="targetLab">Ganha quem fizer</span>
-        <div class="row"><button class="opt" data-target="2" aria-pressed="false">2 gols</button><button class="opt" data-target="3" aria-pressed="true">3 gols</button><button class="opt" data-target="5" aria-pressed="false">5 gols</button><button class="opt" data-target="0" aria-pressed="false">∞ gols</button></div>
+        <div class="row"><button class="opt" data-target="2" aria-pressed="false">2 gols</button><button class="opt" data-target="3" aria-pressed="true">3 gols</button><button class="opt" data-target="5" aria-pressed="false">5 gols</button><button class="opt" data-target="90" aria-pressed="false">90s</button><button class="opt" data-target="0" aria-pressed="false">∞ gols</button></div>
         <span class="lab">Dificuldade</span>
         <div class="row"><button class="opt" data-diff="0" aria-pressed="false">Fácil</button><button class="opt" data-diff="1" aria-pressed="true">Normal</button><button class="opt" data-diff="2" aria-pressed="false">Difícil</button></div>
         <button class="primary" id="kick">Bola rolando</button>
@@ -431,7 +433,7 @@ input[type=text]{font:600 22px var(--ui);color:var(--ink);background:var(--chalk
               <button class="sw" data-shirt="#ff7a1a" data-buy="shirt:#ff7a1a" aria-pressed="false" aria-label="Laranja" style="--c:#ff7a1a"></button>
               <button class="sw" data-shirt="#0ea5e9" data-buy="shirt:#0ea5e9" aria-pressed="false" aria-label="Ciano" style="--c:#0ea5e9"></button>
               <button class="sw" data-shirt="#ff4fa3" data-buy="shirt:#ff4fa3" aria-pressed="false" aria-label="Rosa" style="--c:#ff4fa3"></button>
-              <button class="sw" data-shirt="#d4af37" data-buy="shirt:#d4af37" aria-pressed="false" aria-label="Dourada" style="--c:#d4af37"></button>
+              <button class="sw" data-shirt="#d4af37" data-buy="shirt:#d4af37" aria-pressed="false" aria-label="Dourada" style="--c:#d4af37"></button><button class="sw" data-shirt="#16a34a" data-buy="shirt:#16a34a" aria-pressed="false" aria-label="Verde" style="--c:#16a34a"></button><button class="sw" data-shirt="#dc2626" data-buy="shirt:#dc2626" aria-pressed="false" aria-label="Vermelha" style="--c:#dc2626"></button><button class="sw" data-shirt="#6366f1" data-buy="shirt:#6366f1" aria-pressed="false" aria-label="Anil" style="--c:#6366f1"></button><button class="sw" data-shirt="#14b8a6" data-buy="shirt:#14b8a6" aria-pressed="false" aria-label="Turquesa" style="--c:#14b8a6"></button><button class="sw" data-shirt="#facc15" data-buy="shirt:#facc15" aria-pressed="false" aria-label="Amarela" style="--c:#facc15"></button><button class="sw" data-shirt="#f5f5f4" data-buy="shirt:#f5f5f4" aria-pressed="false" aria-label="Branca" style="--c:#f5f5f4"></button>
             </div>
           </div>
           <span class="lab">Número da camisa</span>
@@ -554,14 +556,14 @@ input[type=text]{font:600 22px var(--ui);color:var(--ink);background:var(--chalk
       </div>
       <div class="panel" id="netOpts" hidden>
         <span class="lab">Modo</span>
-        <div class="modes5"><button class="opt" data-net-mode="1v1">1 x 1</button><button class="opt" data-net-mode="2v2">2 x 2</button><button class="opt" data-net-mode="1v2">1 x 2</button><button class="opt" data-net-mode="rod">Rodízio</button><button class="opt" data-net-mode="pen">Pênaltis</button><button class="opt" data-net-mode="camp">Campeonato</button><button class="opt" data-net-mode="torneio">Torneio</button></div>
+        <div class="modes5"><button class="opt" data-net-mode="1v1">1 x 1</button><button class="opt" data-net-mode="2v2">2 x 2</button><button class="opt" data-net-mode="1v2">1 x 2</button><button class="opt" data-net-mode="rod">Rodízio</button><button class="opt" data-net-mode="gk">Goleiro</button><button class="opt" data-net-mode="pen">Pênaltis</button><button class="opt" data-net-mode="camp">Campeonato</button><button class="opt" data-net-mode="torneio">Torneio</button></div>
         <p id="netCampInfo" hidden></p>
         <div id="netRules">
         <span class="lab">Campo</span>
         <div class="maps"><button class="opt" data-net-map="rua">Rua</button><button class="opt" data-net-map="campinho">Campinho</button><button class="opt" data-net-map="arena">Arena</button><button class="opt" data-net-map="lona">Lona</button><button class="opt" data-net-map="praia">Praia</button><button class="opt" data-net-map="futsal">Futsal</button><button class="opt" data-net-map="noturna">Noturna</button></div>
         <div class="row"><button class="opt" data-net-weather="sol">Sol</button><button class="opt" data-net-weather="chuva">Chuva e lama</button><button class="opt" data-net-weather="natal">Natal</button></div>
         <span class="lab" id="netTargetLab">Ganha quem fizer</span>
-        <div class="row"><button class="opt" data-net-target="2">2 gols</button><button class="opt" data-net-target="3">3 gols</button><button class="opt" data-net-target="5">5 gols</button><button class="opt" data-net-target="0">∞ gols</button></div>
+        <div class="row"><button class="opt" data-net-target="2">2 gols</button><button class="opt" data-net-target="3">3 gols</button><button class="opt" data-net-target="5">5 gols</button><button class="opt" data-net-target="90">90s</button><button class="opt" data-net-target="0">∞ gols</button></div>
         </div>
         <span class="lab">Robôs</span>
         <div class="row"><button class="opt" data-net-diff="0">Fácil</button><button class="opt" data-net-diff="1">Normal</button><button class="opt" data-net-diff="2">Difícil</button></div>
@@ -1195,7 +1197,7 @@ MAPS.futsal = { name: 'Futsal', pw: 1.5, gh: 1.45, net: true, indoor: true, dust
 MAPS.noturna = { name: 'Várzea noturna', pw: 1.45, gh: 1.6, net: true, boots: true, dust: [.4, .5, .3], rows: MAPS.campinho.rows,
   env: Object.assign({}, MAPS.arena.env, { sun: [.7, .8, 1.15], sky: [.14, .18, .34], ground: [.05, .07, .1], fog: [.03, .04, .09], fogD: .011 }) };
 let Field = MAPS.rua, PW = Field.pw, GH = Field.gh;
-const NET_DEPTH = .9, SPOT_X = 5;
+const NET_DEPTH = .9, SPOT_X = 6.8;
 
 const MAPTEX = {
   grass: () => canvasTex(256, 256, (x, w, h) => {
@@ -1288,7 +1290,7 @@ function buildMap(key) {
     }
     sign('base', 'VÁRZEA F.C.', '#14532d', '#ffe27a', 14.28, .36, 0, 6, .55, -Math.PI / 2);
     sign('base', 'BORA PRO JOGO', '#9a3412', '#fff6de', -14.28, .36, 0, 6, .55, Math.PI / 2);
-    for (const [x, z] of [[-10, -6.55], [10, -6.55], [-10, 6.55], [10, 6.55]]) { geo(side(z), M.flat, G.cyl(.018, .018, .9, 6), x, .45, z, hex('#e8e4da')); box(side(z), M.flat, x - Math.sign(x) * .17, .78, z, .32, .2, .012, hex('#ffcb1f')); }
+    for (const [x, z] of [[-GX, -6.55], [GX, -6.55], [-GX, 6.55], [GX, 6.55]]) { geo(side(z), M.flat, G.cyl(.018, .018, .9, 6), x, .45, z, hex('#e8e4da')); box(side(z), M.flat, x - Math.sign(x) * .17, .78, z, .32, .2, .012, hex('#ffcb1f')); }
     /* vestiário, caixa d'água e mato */
     box('base', M.plaster, -6, 1.3, -12.5, 6, 2.6, 3, hex('#f0d9a8')); geo('base', M.roof, G.gable(6.4, 1.1, 3.6), -6, 2.6, -12.5); box('base', M.wood, -7.4, .95, -10.95, 1, 1.9, .08, hex('#8a6a50')); sign('base', 'VESTIÁRIO', '#1d4ed8', '#ffffff', -4.8, 1.8, -10.96, 2.4, .45, 0);
     for (const [dx, dz] of [[-.5, -.5], [.5, -.5], [-.5, .5], [.5, .5]]) box('base', M.flat, 9 + dx, 1.4, -12 + dz, .14, 2.8, .14, hex('#8b8680')); geo('base', M.gloss, G.cyl(.95, .85, 1.2, 18), 9, 3.4, -12, hex('#2b78c5'));
@@ -1884,7 +1886,11 @@ function buildCharMesh(R, o, low) {
     const dk = hex('#0c0e14');
     for (const s of [-1, 1]) { add(rbox(.05, .032, .012, .008), 'head', dk, s * .031, hy + .006, .128); add(rbox(.008, .008, .13, .003), 'head', dk, s * .106, hy + .012, .068, null, [0, s * .3, 0]); }
     add(rbox(.02, .007, .008, .003), 'head', dk, 0, hy + .012, .132);
-  } else if (o.acc === 'faixa') add(G.cyl(.128, .13, .026, low ? 10 : 22, false), 'head', hex(o.bandCol || '#e63b2e'), 0, hy + .068, .004);
+  } else if (o.acc && o.acc.startsWith('faixa')) add(G.cyl(.128, .13, .026, low ? 10 : 22, false), 'head', hex(o.acc === 'faixab' ? '#2563c9' : o.acc === 'faixav' ? '#16a34a' : (o.bandCol || '#e63b2e')), 0, hy + .068, .004);
+  else if (o.acc === 'coroa') {
+    const gold = hex('#e8b923'); add(G.cyl(.118, .124, .04, low ? 10 : 20, false), 'head', gold, 0, hy + .115, .004);
+    for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; add(rbox(.032, .06, .032, .01), 'head', gold, Math.sin(a) * .112, hy + .162, Math.cos(a) * .112 + .004); add(ball(.015, 1, 1, 1, null, .5), 'head', hex(i % 2 ? '#e63b2e' : '#2f7bff'), Math.sin(a) * .112, hy + .196, Math.cos(a) * .112 + .004); }
+  }
   if (st === 'topete') add(ball(.07, 1.25, .7, 1.1, null, .7), 'head', hr, 0, hy + .125, .054, null, [-.25, 0, 0]);
   if (st === 'bone') { const c = hex(o.cap || '#d02f2f'); add(ball(.138, .99, 1.08, 1.04, (x, y) => y > .38, 1.1), 'head', c, 0, hy + .012, .004); add(rbox(.15, .018, .13, .008), 'head', c, 0, hy + .07, -.17); }
   /* pernas e braços */
@@ -1904,6 +1910,7 @@ function buildCharMesh(R, o, low) {
     add(G.loft(arm, L - 2), y => [sho, el, (1.17 - y) / .1], sc, ax);
     add(rbox(.042, .1, .07, .02), el, sc, ax, .828, .004);
     if (!low) add(rbox(.025, .055, .026, .012), el, sc, ax - s * .01, .853, .045);
+    if (o.acc === 'luvas') { const gl = hex('#7cfc3a'), wh = hex('#f4f4f0'); add(rbox(.056, .108, .084, .024), el, gl, ax, .826, .004); add(rbox(.06, .03, .06, .012), el, wh, ax, .9, 0); if (!low) add(rbox(.032, .06, .034, .014), el, gl, ax - s * .012, .853, .047); }
   }
   const atlas = charAtlas(o, low ? '' : o.tag);
   const tex = R.texFrom(atlas, true);
@@ -2019,6 +2026,7 @@ function locomotion(p, ch, speed, hold) {
       else apply(p, { shL: [-.5, 0, .1], shR: [-.5, 0, -.1], elL: [-1.2, 0, 0], elR: [-1.2, 0, 0], spine: [.18, 0, 0], head: [.2, Math.sin(T * 8) * .25, 0] }, k);
     }
   }
+  p.head[1] += (ch.look || 0) * .75 * (1 - r * .55); p.spine[1] += (ch.look || 0) * .16 * (1 - r * .5);
   p.bz = -ch.lean; p.bx = ch.accel;
   if (ch.ball > .01) apply(p, { spine: [.28, p.spine[1], p.spine[2]], head: [.16, p.head[1], 0], shL: [p.shL[0] * .55, 0, .5], shR: [p.shR[0] * .55, 0, -.5] }, ch.ball * w);
   if (ch.ready > .01) {
@@ -2031,6 +2039,7 @@ function locomotion(p, ch, speed, hold) {
 
 /* ações: t vai de 0 a 1; T é o relógio do personagem */
 const hop = (t, a, b) => { const u = (t - a) / (b - a); return u > 0 && u < 1 ? 4 * u * (1 - u) : 0; };
+const hop3 = hop;
 const ANIM = {
   kick(p, t, T, d) {
     const k = d.power ?? .6, w = win(t, 0, 1, .1), wind = smooth(t / .3), hit = smooth((t - .3) / .1), fol = smooth((t - .46) / .26), rec = smooth((t - .78) / .22);
@@ -2119,6 +2128,62 @@ const ANIM = {
   keeper(p, t, T) {
     const b = Math.sin(T * 7) * .05;
     apply(p, { thL: [-.55, 0, .3], thR: [-.55, 0, -.3], knL: [.8 + b, 0, 0], knR: [.8 + b, 0, 0], ftL: [-.25, 0, -.15], ftR: [-.25, 0, .15], spine: [.3, 0, b * .6], head: [-.25, 0, 0], shL: [-.5, 0, .95], shR: [-.5, 0, -.95], elL: [-.65, 0, 0], elR: [-.65, 0, 0] }, 1);
+  },
+  /* ===== goleiro de verdade ===== */
+  /* em guarda: agachadinho, braços abertos, anda de lado com passinhos */
+  gkready(p, t, T) {
+    const b = Math.sin(T * 3.3) * .035, sp = p.spd || 0, mv = smooth(sp / 1.8), lat = clamp((p.lat || 0) / 3.4, -1, 1), al = Math.abs(lat), cyc = (Math.sin(T * 11) + 1) / 2, bob = Math.sin(T * 11 * 2) * .05 * al;
+    apply(p, { spine: [.34 + b, 0, lat * .1], head: [-.3, 0, 0], shL: [-.55 + b, 0, .8 + al * .25], shR: [-.55 - b, 0, -.8 - al * .25], elL: [-.85, 0, 0], elR: [-.85, 0, 0], air: bob }, 1);
+    apply(p, { thL: [-.5, 0, .32 + lat * .42 * cyc], thR: [-.5, 0, -.32 + lat * .42 * (1 - cyc)], knL: [.88 + b + al * .22 * (1 - cyc), 0, 0], knR: [.88 - b + al * .22 * cyc, 0, 0], ftL: [-.3, 0, -.14], ftR: [-.3, 0, .14] }, 1 - mv * (1 - al) * .8);
+  },
+  /* bola abraçada no peito */
+  gkhold(p, t, T) {
+    const b = Math.sin(T * 2.4) * .015;
+    apply(p, { shL: [-.75, .4, .28], shR: [-.75, -.4, -.28], elL: [-1.95, 0, 0], elR: [-1.95, 0, 0], spine: [.14 + b, 0, 0], head: [.08, 0, 0] }, 1);
+  },
+  /* defesa em pé: estica pro alto/meio/baixo e puxa a bola pro peito */
+  gkcatch(p, t, T, d) {
+    const h = d.high ?? 1, ra = [-1.05, -2.15, -2.85][h], reach = win(t, 0, .34, .08), pull = smooth((t - .3) / .22), hop = h === 2 ? hop3(t, 0, .5) * .3 : 0;
+    apply(p, { shL: [ra, 0, .28], shR: [ra, 0, -.28], elL: [-.08, 0, 0], elR: [-.08, 0, 0], spine: [h === 0 ? .8 : .16, 0, 0], head: [-.12, 0, 0], thL: [-.55, 0, .3], thR: [-.55, 0, -.3], knL: [h === 0 ? 1.5 : .9, 0, 0], knR: [h === 0 ? 1.5 : .9, 0, 0], air: hop }, win(t, 0, 1, .08) * (1 - pull));
+    apply(p, { shL: [-.75, .4, .28], shR: [-.75, -.4, -.28], elL: [-1.95, 0, 0], elR: [-1.95, 0, 0], spine: [.3 * (1 - pull) + .14 * pull, 0, 0], head: [.08, 0, 0], thL: [-.4, 0, .25], thR: [-.4, 0, -.25], knL: [.7, 0, 0], knR: [.7, 0, 0] }, pull * win(t, .25, 1, .1));
+  },
+  /* pegar a bola rasteira: agacha e junta com as duas mãos */
+  gkscoop(p, t, T) {
+    const dn = win(t, 0, .6, .22), up = smooth((t - .5) / .4);
+    apply(p, { thL: [-1.55, 0, .25], thR: [-1.35, 0, -.25], knL: [2.1, 0, 0], knR: [2.0, 0, 0], ftL: [-.5, 0, 0], ftR: [-.5, 0, 0], spine: [.85, 0, 0], head: [-.2, 0, 0], shL: [-1.35, 0, .12], shR: [-1.35, 0, -.12], elL: [-.2, 0, 0], elR: [-.2, 0, 0] }, dn * (1 - up));
+    apply(p, { shL: [-.75, .4, .28], shR: [-.75, -.4, -.28], elL: [-1.95, 0, 0], elR: [-1.95, 0, 0], spine: [.3, 0, 0], thL: [-.8, 0, .2], thR: [-.8, 0, -.2], knL: [1.2, 0, 0], knR: [1.2, 0, 0] }, up * win(t, .45, 1, .12));
+  },
+  /* soco: dois punhos fechados pra afastar a bola */
+  gkpunch(p, t, T, d) {
+    const s = d.side || 0, load = win(t, 0, .3, .1), hit = win(t, .22, .62, .08), j = hop3(t, .15, .6) * .3;
+    apply(p, { shL: [-1.1, .3, .45], shR: [-1.1, -.3, -.45], elL: [-2.3, 0, 0], elR: [-2.3, 0, 0], spine: [.1, 0, 0], thL: [-.7, 0, .3], thR: [-.7, 0, -.3], knL: [1.1, 0, 0], knR: [1.1, 0, 0] }, load * (1 - hit));
+    apply(p, { shL: [-2.7, 0, .3 + s * .15], shR: [-2.7, 0, -.3 + s * .15], elL: [-.15, 0, 0], elR: [-.15, 0, 0], spine: [-.14, 0, s * .12], head: [-.3, 0, 0], thL: [-.2, 0, .25], thR: [-.1, 0, -.25], knL: [.3, 0, 0], knR: [.3, 0, 0], air: j }, hit);
+  },
+  /* lançamento com o braço (bola rolando ou alta) */
+  gkthrow(p, t, T) {
+    const wind = win(t, 0, .44, .12), rel = win(t, .38, .84, .1), step = smooth((t - .3) / .2);
+    apply(p, { hips: [0, .45, 0], spine: [.05, .65, 0], head: [0, -.3, 0], shR: [-.25, 0, -2.25], elR: [-1.9, 0, 0], shL: [-1.3, 0, .35], elL: [-.2, 0, 0], thL: [-.2, 0, .2], thR: [.15, 0, -.2], knL: [.35, 0, 0], knR: [.5, 0, 0] }, wind * (1 - smooth((t - .4) / .08)));
+    apply(p, { hips: [0, -.35, 0], spine: [.42, -.55, 0], shR: [-2.5, 0, -.25], elR: [-.1, 0, 0], shL: [.25, 0, .7], elL: [-.5, 0, 0], thL: [-.9, 0, .15], thR: [.2, 0, -.15], knL: [.8, 0, 0], knR: [.25, 0, 0], bx: -.1 }, rel);
+  },
+  /* chutão: solta a bola e bate na subida */
+  gkpunt(p, t, T) {
+    const hold = win(t, 0, .4, .12), swing = smooth((t - .33) / .17), fol = smooth((t - .52) / .24), rec = smooth((t - .8) / .2);
+    apply(p, { shL: [-1.1, .15, .22], shR: [-1.1, -.15, -.22], elL: [-.5, 0, 0], elR: [-.5, 0, 0], thR: [.15, 0, -.1], knR: [.7, 0, 0], thL: [-.1, 0, .12], knL: [.2, 0, 0], spine: [.1, 0, 0] }, hold * (1 - swing));
+    apply(p, { thR: [lerp(.3, -1.75, swing) + fol * .7, 0, -.1], knR: [lerp(.9, .15, swing), 0, 0], ftR: [-.4 * swing, 0, 0], thL: [-.3, 0, .15], knL: [.45, 0, 0], shL: [-.3, 0, 1.45], shR: [-.3, 0, -1.2], elL: [-.1, 0, 0], elR: [-.1, 0, 0], spine: [-.18 * swing, 0, 0], head: [.1, 0, 0], bx: -.28 * swing, air: hop3(t, .35, .85) * .18 }, win(t, .3, 1, .1) * (1 - rec));
+  },
+  /* mergulho completo: impulso, voo esticado, queda de lado e levantar */
+  gkdive(p, t, T, d) {
+    const s = d.side || 0, h = d.high ?? 1;
+    const load = win(t, 0, .17, .07), fly = smooth((t - .1) / .13) * (1 - smooth((t - .56) / .13)), land = smooth((t - .5) / .08) * (1 - smooth((t - .8) / .12)), hug = smooth((t - .64) / .1) * (1 - smooth((t - .82) / .1)), up = win(t, .76, 1, .1);
+    const roll = smooth((t - .1) / .18) * (1 - smooth((t - .78) / .16)), A = [.16, .42, .78][h];
+    p.pv = 1;
+    if (s) { p.bz = -s * (h === 2 ? 1.12 : 1.46) * roll; p.air = hop3(t, .1, .58) * A; p.by = -s * .18 * roll; }
+    else if (h === 2) p.air = hop3(t, .08, .6) * .65;
+    apply(p, { thL: [-.95, 0, .3], thR: [-.95, 0, -.3], knL: [1.65, 0, 0], knR: [1.65, 0, 0], spine: [.5, 0, 0], head: [-.2, 0, 0], shL: [.45, 0, .55], shR: [.45, 0, -.55], elL: [-.5, 0, 0], elR: [-.5, 0, 0] }, load * (1 - fly));
+    apply(p, { shL: [-2.95, 0, .22], shR: [-2.95, 0, -.22], elL: [0, 0, 0], elR: [0, 0, 0], thL: [s > 0 ? -.1 : .2, 0, s > 0 ? .15 : .38], thR: [s < 0 ? -.1 : .2, 0, s < 0 ? -.15 : -.38], knL: [s > 0 ? .2 : .75, 0, 0], knR: [s < 0 ? .2 : .75, 0, 0], spine: [s ? 0 : (h === 2 ? -.2 : .3), 0, -s * .1], head: [-.25, s * .35, 0], ftL: [-.5, 0, 0], ftR: [-.5, 0, 0] }, fly * (1 - hug) * (h === 0 && !s ? 0 : 1));
+    if (!s && h === 0) apply(p, { thL: [-1.2, 0, .6], thR: [-1.2, 0, -.6], knL: [1.9, 0, 0], knR: [1.9, 0, 0], spine: [.6, 0, 0], shL: [-.9, 0, .9], shR: [-.9, 0, -.9], elL: [-.3, 0, 0], elR: [-.3, 0, 0], head: [-.3, 0, 0] }, win(t, .06, .8, .12));
+    apply(p, { shL: [-.9, .45, .3], shR: [-.9, -.45, -.3], elL: [-2.0, 0, 0], elR: [-2.0, 0, 0], head: [.1, s * .3, 0], spine: [.15, 0, 0] }, hug);
+    apply(p, { thL: [-1.35, 0, .3], thR: [-1.0, 0, -.3], knL: [1.95, 0, 0], knR: [1.9, 0, 0], spine: [.75, 0, 0], head: [-.1, 0, 0], shL: [-.7, 0, .5], shR: [-.7, 0, -.5], elL: [-.5, 0, 0], elR: [-.5, 0, 0] }, up * land * .6 + up * .5);
   },
   /* side: +1 = esquerda do goleiro, -1 = direita, 0 = meio; high = bola alta */
   dive(p, t, T, d) {
@@ -2264,6 +2329,9 @@ const ANIM = {
     apply(p, { shL: [-2.2, 0, .5], shR: [-2.2, 0, -.5], thL: [-.2, 0, .1], thR: [.25, 0, -.1], knL: [.9, 0, 0], knR: [1.4, 0, 0] }, win(t, .24, .6, .09));
     apply(p, { shL: [.4, 0, .95], shR: [.4, 0, -.95], elL: [-.1, 0, 0], elR: [-.1, 0, 0], thL: [-.1, 0, .48], thR: [-.1, 0, -.48], knL: [.25, 0, 0], knR: [.25, 0, 0], spine: [-.18, 0, 0], head: [-.35, 0, 0] }, smooth((t - .6) / .09));
   },
+  musculo(p, t, T) { const f = Math.sin(T * 7), k = Math.abs(f); apply(p, { shL: [-.15, 0, 1.45], shR: [-.15, 0, -1.45], elL: [-2.35 - k * .2, 0, 0], elR: [-2.35 - k * .2, 0, 0], spine: [-.12, 0, 0], head: [-.12, f * .3, 0], thL: [-.2, 0, .38], thR: [-.2, 0, -.38], knL: [.35 + k * .15, 0, 0], knR: [.35 + k * .15, 0, 0], air: k * .05 }, win(t, 0, 1, .1)); },
+  telefone(p, t, T) { const f = Math.sin(T * 4.5); apply(p, { shR: [-2.1, .35, -.45], elR: [-2.45, 0, 0], shL: [-.35, 0, .45], elL: [-1.1, 0, 0], head: [.05, -.25, .22], spine: [.05, f * .1, 0], hips: [0, f * .22, f * .06], thL: [-.1, 0, .12], knL: [.2 + Math.max(0, f) * .2, 0, 0], knR: [.2 + Math.max(0, -f) * .2, 0, 0], air: Math.abs(f) * .03 }, win(t, 0, 1, .1)); },
+  surfe(p, t, T) { const f = Math.sin(T * 3.2), g = Math.cos(T * 3.2); apply(p, { hips: [0, .5, f * .1], spine: [.25, -.35, f * .15], head: [-.1, -.4, 0], shL: [-.3, 0, 1.25 + f * .2], shR: [-.3, 0, -1.25 + f * .2], elL: [-.3, 0, 0], elR: [-.3, 0, 0], thL: [-.45, 0, .5], thR: [-.2, 0, -.5], knL: [.95 + g * .1, 0, 0], knR: [.75 - g * .1, 0, 0], bz: f * .12, air: .0 }, win(t, 0, 1, .1)); },
   coracao(p, t, T) { const s = Math.sin(T * 4); apply(p, { shL: [-.25, 0, 2.45], shR: [-.25, 0, -2.45], elL: [0, 0, 1.45], elR: [0, 0, -1.45], spine: [-.08, 0, s * .16], head: [-.12, 0, -s * .12], hips: [0, 0, -s * .08], air: Math.max(0, Math.sin(T * 8)) * .05 }, win(t, 0, 1, .15)); },
   flecha(p, t, T) { const draw = smooth((t - .1) / .35), rel = smooth((t - .62) / .06); apply(p, { hips: [0, -.7, 0], spine: [-.12 - rel * .12, -.45, 0], head: [-.2, 1.0, 0], shL: [-1.95, 0, 1.15], elL: [0, 0, 0], shR: [-1.75, 0, -.35 - draw * .5 - rel * .6], elR: [-.4 - draw * 1.9 + rel * 1.7, 0, .25], thL: [-.35, 0, .35], thR: [.2, 0, -.25], knL: [.55, 0, 0], knR: [.2, 0, 0] }, win(t, 0, 1, .1)); }
 };
@@ -2272,10 +2340,11 @@ const CONTACT = [['ftL', 0, -.074, .15, 0], ['ftL', 0, -.074, -.05, 0], ['ftR', 
 const _tm = M4.create(), _zero = [0, 0, 0], _one = [1, 1, 1];
 /* aplica a pose e mantém o corpo encostado no chão */
 function animate(ch, dt, speed, action, hold) {
+  if (!(speed >= 0 && speed < 60)) speed = 0;
   ch.time += dt; ch.trap -= dt;
   const stride = .55 + .6 * clamp(speed / 6, 0, 1) - ch.ball * .14;
   ch.phase += speed * dt * Math.PI / stride;
-  const p = ch.tp;
+  const p = ch.tp; p.spd = speed; p.lat = ch.lat || 0;
   locomotion(p, ch, speed, hold);
   const fn = action && ANIM[action.name];
   if (fn) fn(p, clamp(action.t / action.dur, 0, 1), ch.time, action);
@@ -2339,7 +2408,7 @@ function animDog(d, dt, happy, sit, speed) {
 }
 
 /* ---- bola ---- */
-function ballTex() {
+function ballTex(pal) {
   const P = [], H = [], f = (1 + Math.sqrt(5)) / 2;
   for (const a of [-1, 1]) for (const b of [-f, f]) P.push([0, a, b], [a, b, 0], [b, 0, a]);
   const nm = v => { const l = Math.hypot(...v); return v.map(x => x / l); }; P.forEach((v, i) => P[i] = nm(v));
@@ -2351,8 +2420,8 @@ function ballTex() {
       const th = (j + .5) / 128 * Math.PI, a = ((i + .5) / 256 - .5) * Math.PI * 2, dx = Math.sin(th) * Math.sin(a), dy = Math.cos(th), dz = Math.sin(th) * Math.cos(a);
       let d1 = 9, d2 = 9, pent = false;
       for (const [v, w, isP] of C) { const d = Math.acos(clamp(dx * v[0] + dy * v[1] + dz * v[2], -1, 1)) * w; if (d < d1) { d2 = d1; d1 = d; pent = isP; } else if (d < d2) d2 = d; }
-      const k = (j * 256 + i) * 4; let c = pent ? [28, 30, 38] : [240, 236, 224];
-      if (d2 - d1 < .035) c = [96, 90, 84];
+      const k = (j * 256 + i) * 4; let c = pent ? (pal ? pal[1] : [28, 30, 38]) : (pal ? pal[2] : [240, 236, 224]);
+      if (d2 - d1 < .035) c = pal ? pal[1].map((v, q) => (v + pal[2][q]) * .28) : [96, 90, 84];
       const n = Math.random() * 12 - 6; im.data[k] = c[0] + n; im.data[k + 1] = c[1] + n; im.data[k + 2] = c[2] + n; im.data[k + 3] = 255;
     }
     x.putImageData(im, 0, 0);
@@ -2410,24 +2479,24 @@ const Sound = {
 const LOOK = {
   skin: ['#f1c7a3', '#e0a57c', '#c98b62', '#b9784e', '#8d593a', '#6f4128'],
   style: [['curto', 'Curto'], ['topete', 'Topete'], ['afro', 'Black'], ['moicano', 'Moicano'], ['rabo', 'Rabo'], ['longo', 'Longo'], ['bone', 'Boné'], ['careca', 'Careca']],
-  hair: ['#1c120c', '#4a2a14', '#8a5a22', '#e8c35a', '#c4441f', '#d9d6cf', '#2f7bff', '#ff5fb0', '#22c55e', '#ff7a1a', '#7c3aed', '#00e5ff'],
-  shorts: ['#23304f', '#15171d', '#f2f0e8', '#d3342c', '#18934c', '#ffcb1f', '#7c3aed', '#ff7a1a', '#0ea5e9', '#ff4fa3'],
-  boots: ['#f4f4f0', '#15171d', '#ff3f9a', '#ff8a14', '#17d3e6', '#39d12f', '#ffd24a', '#c9ced6', '#7c3aed', '#ef4444'],
-  acc: [['', 'Nada'], ['oculos', 'Óculos'], ['faixa', 'Faixa'], ['barba', 'Barba']],
+  hair: ['#1c120c', '#4a2a14', '#8a5a22', '#e8c35a', '#c4441f', '#d9d6cf', '#2f7bff', '#ff5fb0', '#22c55e', '#ff7a1a', '#7c3aed', '#00e5ff', '#7f1d1d', '#14b8a6', '#f472b6', '#facc15'],
+  shorts: ['#23304f', '#15171d', '#f2f0e8', '#d3342c', '#18934c', '#ffcb1f', '#7c3aed', '#ff7a1a', '#0ea5e9', '#ff4fa3', '#4b5563', '#be123c', '#065f46', '#1d4ed8', '#a21caf', '#d4af37'],
+  boots: ['#f4f4f0', '#15171d', '#ff3f9a', '#ff8a14', '#17d3e6', '#39d12f', '#ffd24a', '#c9ced6', '#7c3aed', '#ef4444', '#fb7185', '#a3e635', '#38bdf8', '#fde047', '#6b7280', '#d4af37'],
+  chinelo: ['#1f5fc4', '#e63b2e', '#16a34a', '#facc15', '#111827', '#ec4899', '#f97316', '#f5f5f4', '#7c3aed', '#d4af37'],
+  acc: [['', 'Nada'], ['oculos', 'Óculos'], ['faixa', 'Faixa'], ['barba', 'Barba'], ['faixab', 'Faixa azul'], ['faixav', 'Faixa verde'], ['coroa', 'Coroa'], ['luvas', 'Luvas']],
   face: [['m', 'Menino'], ['f', 'Menina']]
 };
 /* ordem dos números dentro da listinha; o último é o número da camisa */
-const LOOK_KEYS = ['skin', 'style', 'hair', 'shorts', 'boots', 'acc', 'face'];
-const LOOK_DEF = [3, 1, 0, 0, 0, 0, 0, 10];
+const LOOK_KEYS = ['skin', 'style', 'hair', 'shorts', 'boots', 'acc', 'face', 'num', 'chinelo'];
+const LOOK_DEF = [3, 1, 0, 0, 0, 0, 0, 10, 0];
 function cleanLook(a) {
   if (!Array.isArray(a)) return null;
-  const out = LOOK_KEYS.map((k, i) => Number.isInteger(a[i]) && a[i] >= 0 && a[i] < LOOK[k].length ? a[i] : LOOK_DEF[i]);
-  out.push(Number.isInteger(a[7]) ? clamp(a[7], 1, 99) : 10);
+  const out = LOOK_KEYS.map((k, i) => k === 'num' ? (Number.isInteger(a[7]) ? clamp(a[7], 1, 99) : 10) : Number.isInteger(a[i]) && a[i] >= 0 && a[i] < LOOK[k].length ? a[i] : LOOK_DEF[i]);
   return out;
 }
 function lookOpts(a) {
-  const [sk, st, hr, so, bt, ac, fc, num] = a, acc = LOOK.acc[ac][0];
-  return { skin: LOOK.skin[sk], style: LOOK.style[st][0], hair: LOOK.hair[hr], brow: hr > 4 ? '#3a241a' : LOOK.hair[hr], shorts: LOOK.shorts[so], boot: LOOK.boots[bt], acc: acc === 'barba' ? '' : acc, stubble: acc === 'barba', girl: fc === 1, num: String(num) };
+  const [sk, st, hr, so, bt, ac, fc, num, ch] = a, acc = LOOK.acc[ac][0];
+  return { skin: LOOK.skin[sk], style: LOOK.style[st][0], hair: LOOK.hair[hr], brow: hr > 4 ? '#3a241a' : LOOK.hair[hr], shorts: LOOK.shorts[so], boot: LOOK.boots[bt], acc: acc === 'barba' ? '' : acc, stubble: acc === 'barba', girl: fc === 1, num: String(num), chinelo: LOOK.chinelo[ch || 0] };
 }
 /* veste cada jogador: table = { chave: listinha }; quem não está na tabela volta ao normal */
 function applyLooks(table) {
@@ -2458,14 +2527,16 @@ const Look = {
   },
   shirt() { me.ch.setShirt(S.shirt); me.ch.setKit(true, S.shirt); me.action = { name: 'jump', t: 0, dur: .7 }; },
   draw() {
+    for (const b of document.querySelectorAll('[data-ball]')) b.setAttribute('aria-pressed', String(+b.dataset.ball === Ball.i));
     for (const b of document.querySelectorAll('[data-look]')) { const [i, v] = b.dataset.look.split(':').map(Number); b.setAttribute('aria-pressed', String(S.look[i] === v)); }
     $('lookNum').textContent = S.look[7]; Prog.draw(); Prog.refreshLocks();
   },
   build() {
-    const box = $('lookRows'), titles = { skin: 'Pele', style: 'Cabelo', hair: 'Cor do cabelo', shorts: 'Short', boots: 'Chuteira', acc: 'Detalhe', face: 'Rosto' };
-    const order = ['face', 'skin', 'style', 'hair', 'acc', 'shirt', 'shorts', 'boots'];
+    const box = $('lookRows'), titles = { skin: 'Pele', style: 'Cabelo', hair: 'Cor do cabelo', shorts: 'Short', boots: 'Chuteira', acc: 'Detalhe', face: 'Rosto', chinelo: 'Chinelo' };
+    const order = ['face', 'skin', 'style', 'hair', 'acc', 'shirt', 'shorts', 'boots', 'chinelo', 'ball'];
     for (const k of order) {
       if (k === 'shirt') { box.appendChild($('shirtRow')); continue; }
+      if (k === 'ball') { Ball.build(box); continue; }
       const i = LOOK_KEYS.indexOf(k), lab = document.createElement('span'); lab.className = 'lab'; lab.textContent = titles[k]; box.appendChild(lab);
       const row = document.createElement('div'); const colors = typeof LOOK[k][0] === 'string';
       row.className = colors ? 'swatches' : 'chips';
@@ -2499,6 +2570,24 @@ const Look = {
     /* câmera de frente; o boneco fica no lado que o painel não cobre */
     const shift = wide ? half * asp * .5 : 0, ly = wide ? .9 : .9 - half * .52;
     return { pos: [-d, ly + (wide ? .45 : .6), shift], look: [0, ly, shift], fov };
+  }
+};
+
+/* bolas: só muda o desenho na tela de quem escolheu */
+const BALLS = [['Clássica', [28, 30, 38], [240, 236, 224]], ['Laranja', [60, 40, 20], [255, 140, 30]], ['Rosa', [120, 20, 80], [255, 120, 190]], ['Azul', [20, 40, 110], [70, 150, 255]], ['Verde neon', [10, 60, 20], [170, 255, 60]], ['Dourada', [90, 60, 0], [240, 196, 60]], ['Preta', [240, 236, 224], [30, 32, 40]], ['Copa', [200, 30, 30], [245, 245, 245]]];
+const Ball = {
+  i: 0,
+  load() { const n = parseInt(load('pelada-bola'), 10); if (n > 0 && n < BALLS.length && Prog.has('ball:' + n)) this.set(n, true); },
+  set(i, quiet) { this.i = i; store('pelada-bola', String(i)); try { R.updateTex(ball.mat.tex, ballTex(i ? BALLS[i] : null)); } catch (e) {} if (!quiet) { Sound.pop(); Look.draw(); } },
+  build(box) {
+    const lab = document.createElement('span'); lab.className = 'lab'; lab.textContent = 'Bola'; box.appendChild(lab);
+    const row = document.createElement('div'); row.className = 'swatches';
+    BALLS.forEach((B, j) => {
+      const b = document.createElement('button'); b.className = 'sw'; b.dataset.ball = j; b.setAttribute('aria-label', 'Bola ' + B[0]); b.style.setProperty('--c', 'rgb(' + (j ? B[2] : [225, 222, 212]).join(',') + ')');
+      if (SHOP['ball:' + j]) { b.dataset.buy = 'ball:' + j; b.dataset.price = SHOP['ball:' + j]; }
+      b.addEventListener('click', () => this.set(j)); row.appendChild(b);
+    });
+    box.appendChild(row);
   }
 };
 /* ===== Campeonato: quartas, semifinal, final e taça ===== */
@@ -2639,6 +2728,7 @@ const Casa = {
     if (k === 'game') { this.sit(p, 'sit'); return; }
     if (k === 'nap') { this.sit(p, 'sleep'); if (mine) say(me, 'Zzz... só 5 minutinhos...', false, 2.4); return; }
     if (p.sitting) this.stand(p);
+    if (k === 'water') p.drank = true;
     const t = k === 'water' ? [1.8, -15.6] : [3.42, -15.4];
     p.yaw = Math.atan2(t[0] - p.x, t[1] - p.z); p.vx = p.vz = 0;
     p.action = { name: 'drink', t: 0, dur: k === 'water' ? 2.4 : 2.2 };
@@ -2846,10 +2936,10 @@ function dirty(p) {
 }
 /* ===== Jogo ===== */
 const $ = id => document.getElementById(id);
-const BR = .125, GX = 10, XMAX = 13.7, ZMAX = 7.55;
+const BR = .125, GX = 11.8, XMAX = 13.7, ZMAX = 7.55;
 const groundY = z => Field.curb && Math.abs(z) > 5.74 ? .14 : 0;
 /* na partida a torcida ocupa as calçadas, então o campo fica um pouco mais estreito */
-const MATCH = ['count', 'play', 'car', 'vidro', 'pen', 'goal', 'replay', 'end'];
+const MATCH = ['count', 'play', 'car', 'vidro', 'pen', 'goal', 'replay', 'end', 'half'];
 const inGame = () => MATCH.includes(S.state);
 const wallZ = () => inGame() ? 6.75 : 7.76;
 const zMax = () => inGame() ? 6.5 : ZMAX;
@@ -2860,10 +2950,11 @@ const DIFF = [
   { name: 'Difícil', speed: .99, react: .17, steal: 1.6, tackle: 1.9, err: .04, fool: .72 }
 ];
 /* jogadores por time; "rod" é 1 x 2 em que quem joga sozinho muda a cada gol */
-const SIZES = { torneio: [1, 1], '1v1': [1, 1], '2v2': [2, 2], '2v1': [2, 1], '1v2': [1, 2], rod: [1, 2], pen: [2, 2], camp: [2, 2] };
+const SIZES = { torneio: [1, 1], '1v1': [1, 1], '2v2': [2, 2], '2v1': [2, 1], '1v2': [1, 2], rod: [1, 2], pen: [2, 2], camp: [2, 2], gk: [2, 1] };
 const KEYS = ['me', 'bia', 'juninho', 'pedrinho'];
 const noPad = () => ({ x: 0, z: 0, m: 0, sprint: false });
 function soloLineup(mode) {
+  if (mode === 'gk') return [['bia', 'juninho'], ['me']];
   if (mode === 'rod') return [['me'], ['bia', 'juninho']];
   const [a, b] = SIZES[mode];
   return [['me', 'bia'].slice(0, a), ['juninho', 'pedrinho'].slice(0, b)];
@@ -2906,7 +2997,7 @@ function initGame(renderer) {
   /* bola */
   const bm = { tex: R.texFrom(ballTex()), spec: .35, shine: 40, rim: .1 };
   const bn = W.root.add(new Node(R.mesh(G.sphere(BR, 22, 16)), bm));
-  ball = { node: bn, x: -1.05, y: .15 + BR, z: -13.9, vx: 0, vy: 0, vz: 0, owner: null, script: false, last: null, rot: M4.create(), tmp: M4.create(), spin: M4.create(), held: false, shot: null, curve: null, wall: false, dist: 0 };
+  ball = { mat: bm, node: bn, x: -1.05, y: .15 + BR, z: -13.9, vx: 0, vy: 0, vz: 0, owner: null, script: false, last: null, rot: M4.create(), tmp: M4.create(), spin: M4.create(), held: false, shot: null, curve: null, wall: false, dist: 0 };
   /* gols de chinelo */
   const brickMat = { color: hex('#b5532f') }, chMats = [{ spec: .2 }];
   for (const [x, z, col] of [[-GX, -PW, '#1f5fc4'], [-GX, PW, '#1f5fc4'], [GX, -PW, '#d5342b'], [GX, PW, '#d5342b']]) {
@@ -2967,7 +3058,7 @@ function applyNames() {
   }
 }
 function toTitle() {
-  resetScene(); setState('title');
+  resetScene(); setState('title'); Tempo.R = null; S.restOn = false;
   place(me, -3.12, -11.3, Math.PI / 2, .15); me.sitting = true;
   people.bia.loop = 'wave'; people.juninho.loop = 'call';
   ball.x = -1.05; ball.y = .15 + BR; ball.z = -13.9;
@@ -3093,7 +3184,7 @@ function setupMatch(lineup, order, shirt) {
   setTeams(lineup);
   goalChinelos.forEach(n => n.visible = !!Field.curb); markers.forEach(m => m.visible = false);
   Crowd.reset(); Crowd.add(3);
-  S.paid = false; S.score = [0, 0]; for (const k in people) people[k].stats = { goals: 0, dribbles: 0, nutmegs: 0, steals: 0 };
+  Tempo.reset(); S.paid = false; S.score = [0, 0]; for (const k in people) people[k].stats = { goals: 0, dribbles: 0, nutmegs: 0, steals: 0 };
   $('teamB').style.setProperty('--c', rivalColor()); $('teamA').style.setProperty('--c', S.shirtA);
   ui.score(); ui.objective('');
 }
@@ -3103,12 +3194,14 @@ function rotation(round) {
   return [[solo], o.filter(k => k !== solo)];
 }
 function kickoff(team) {
+  if (S.mode === 'gk') team = 0;
   setState('count'); clearTags(); S.parts.length = 0; S.party = null; ui.hideParty(); Replay.clear(); Gag.reset();
   teams.forEach((t, i) => {
     const dir = i ? -1 : 1, k = i === team;
     t.forEach((p, j) => { const solo = t.length === 1; place(p, -dir * (k ? (j ? 2.8 : .75) : (j ? 5.5 : 3.2)), solo ? 0 : k ? (j ? 2.8 : 0) : (j ? 2.2 : -1.4), dir > 0 ? Math.PI / 2 : -Math.PI / 2); });
   });
   bench.forEach((p, i) => place(p, -1.5 + i * 3, Field.rows.side[0][0], Math.PI, Field.curb ? .14 : 0));
+  if (S.mode === 'gk' && teams[1][0]) Gk.place(teams[1][0]);
   ball.owner = null; ball.script = false; ball.held = false; ball.x = 0; ball.z = 0; ball.y = BR; ball.vx = ball.vy = ball.vz = 0; ball.last = ball.shot = ball.curve = null; ball.wall = ball.inNet = false;
   cam.snap = S.score[0] + S.score[1] === 0;
   ui.announce('3', '', .6); Sound.tone(660, .12, .15);
@@ -3126,7 +3219,7 @@ const FALLS = { fall: [1.5, null], tombo: [1.75, 3.2], bunda: [1.65, 1.8], rola:
 const DRIBBLE_FALLS = ['fall', 'tombo', 'bunda', 'rola', 'pirueta'], TACKLE_FALLS = ['voa', 'tombo', 'rola', 'pirueta'], SLIP_FALLS = ['escorrega', 'bunda', 'barriga'];
 function knock(o, kind, scale = 1) {
   const [d, push] = FALLS[kind], dur = d * scale;
-  o.action = { name: kind, t: 0, dur, falling: true }; o.stun = dur;
+  o.action = { name: kind, t: 0, dur, falling: true }; o.stun = dur; Tempo.more(1.2);
   if (push === null) { o.vx *= .55; o.vz *= .55; } else { o.vx = Math.sin(o.yaw) * push; o.vz = Math.cos(o.yaw) * push; }
   later(S.stateT + dur * .3, () => dust(o.x, o.z, 14));
 }
@@ -3275,8 +3368,8 @@ function aiUpdate(p, dt) {
     if (p.think <= 0) {
       p.think = D.react + Math.random() * .25;
       const front = (gx - p.x) * dir, angleOk = front > .6 && Math.abs(p.z) < front * 1.5 + .8;
-      const clear = laneClear(p, gx, 0, .65);
-      if (angleOk && ((dG < 6.8 && (clear || Math.random() < .2) && Math.random() < .75) || (dG < 11 && clear && Math.random() < (foes(p).length < 2 ? .22 : .12))))
+      const clear = S.mode === 'gk' || laneClear(p, gx, 0, .65);
+      if (angleOk && (S.mode !== 'gk' || p.hold > .9) && ((dG < 6.8 && (clear || Math.random() < .2) && Math.random() < .75) || (dG < 11 && clear && Math.random() < (foes(p).length < 2 ? .22 : .12))))
         {
           const r = Math.random(), power = rnd(.4, .72) + (dG > 8 ? .08 : 0);
           if (dG < 9 && r < .3) return lance(p, r < .08 ? (clear ? 'letra' : 'chip') : r < .17 ? 'curve' : r < .23 ? 'volley' : r < .26 ? 'bicycle' : near < 1.6 ? 'chip' : 'curve', power);
@@ -3292,7 +3385,7 @@ function aiUpdate(p, dt) {
     let tx = gx - dir * 1.6 - p.x, tz = -p.z;
     if ((gx - p.x) * dir < 1.6) { tx = gx - dir * 3.5 - p.x; }
     let l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
-    for (const q of foes(p)) {
+    if (S.mode !== 'gk') for (const q of foes(p)) {
       const dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz);
       if (d < 3.2 && dx * tx + dz * tz > 0) { const side = (tx * dz - tz * dx) > 0 ? -1 : 1, w = (3.2 - d) * .55; tx += -tz * side * w; tz += tx * side * w * .8; }
     }
@@ -3304,7 +3397,7 @@ function aiUpdate(p, dt) {
   if (!o && p.expect > 0) return moveTo(p, ball.x + ball.vx * .22, ball.z + ball.vz * .22, top, dt);
   if (o && o.team === p.team) {
     const side = Math.abs(o.z) > 1 ? -Math.sign(o.z) : (p.z >= o.z ? 1 : -1);
-    return moveTo(p, clamp(o.x + dir * 4.2, -8.6, 8.3), clamp(o.z + side * 3.8 + Math.sin(S.t * .8 + p.ch.time) * .8, -5.5, 5.5), top * .85, dt);
+    return moveTo(p, clamp(o.x + dir * 4.2, -10.5, 10.2), clamp(o.z + side * 3.8 + Math.sin(S.t * .8 + p.ch.time) * .8, -5.5, 5.5), top * .85, dt);
   }
   const dist = q => Math.hypot(q.x - ball.x, q.z - ball.z) + (q.stun > 0 ? 8 : 0);
   const chaser = teams[p.team].reduce((a, q) => dist(q) < dist(a) - (q.user ? 1.2 : 0) ? q : a, p);
@@ -3314,7 +3407,7 @@ function aiUpdate(p, dt) {
     let tx = ball.x + ball.vx * lead, tz = ball.z + ball.vz * lead;
     if (o) { const gd = Math.hypot(own - o.x, o.z) || 1; if (d > 1.6) { tx = o.x + (own - o.x) / gd * .9; tz = o.z - o.z / gd * .9; } }
     moveTo(p, clamp(tx, -13, 13), tz, o ? top * .96 : top, dt);
-    if (o && d < 1.35 && p.tcd <= 0 && o.grace <= 0 && Math.random() < (mine ? 1.0 : D.tackle) * dt) tackle(p, S.diff === 2 && Math.random() < .2);
+    if (o && d < 1.35 && !(o.gkHold > 0) && p.tcd <= 0 && o.grace <= 0 && Math.random() < (mine ? 1.0 : D.tackle) * dt) tackle(p, S.diff === 2 && Math.random() < .2);
   } else {
     const k = .42; moveTo(p, lerp(own - 0 + dir * .9, ball.x, k), ball.z * .45, top * .85, dt);
   }
@@ -3331,6 +3424,13 @@ function userUpdate(p, dt) {
 }
 
 /* ---------- atualização ---------- */
+/* deslocamento lateral e olhar na bola (também usado pelo convidado) */
+function bodyAux(p, dt) {
+  const ch = p.ch, lat = p.vx * Math.cos(p.yaw) - p.vz * Math.sin(p.yaw);
+  ch.lat = damp(ch.lat || 0, lat, 14, dt);
+  const watch = p.team >= 0 && inGame() && S.state !== 'end' && ball.owner !== p && !p.action && !p.sitting;
+  ch.look = damp(ch.look || 0, watch ? clamp(angDiff(p.yaw, Math.atan2(ball.x - p.x, ball.z - p.z)), -1.1, 1.1) : 0, 7, dt);
+}
 function updatePerson(p, dt) {
   p.cd -= dt; p.tcd -= dt; p.dcd -= dt; p.stun -= dt; p.expect -= dt; p.grace -= dt; p.call -= dt; if (p.meet) p.meet.t -= dt;
   const prevYaw = p.yaw, prevSpeed = Math.hypot(p.vx, p.vz);
@@ -3366,6 +3466,8 @@ function updatePerson(p, dt) {
     } else if (a.special) { p.vx = damp(p.vx, 0, 11, dt); p.vz = damp(p.vz, 0, 11, dt); p.yaw += angDiff(p.yaw, a.yaw) * (1 - Math.exp(-dt * 20)); }
     else if (a.slideV) { const v = a.slideV * (1 - smooth(a.t / a.dur / .62)); p.vx = Math.sin(p.yaw) * v; p.vz = Math.cos(p.yaw) * v; if (v > 1.5 && Math.random() < dt * 30) dust(p.x, p.z, 2); }
     else if (a.drift) { const u = a.t / a.dur, v = u > .08 && u < .8 ? a.drift : 0; p.vx = Math.cos(p.yaw) * v; p.vz = -Math.sin(p.yaw) * v; }
+    else if (a.name === 'gkdive') Gk.motion(p, a, dt);
+    else if (a.gk) { p.vx = damp(p.vx, 0, 10, dt); p.vz = damp(p.vz, 0, 10, dt); }
     else if (a.name === 'dive') { const v = a.t < .34 ? clamp((a.tz - p.z) * 9, -6, 6) : 0; p.vx = 0; p.vz = v; }
     else { const k = (a.falling ? 3.6 : a.name === 'kick' || a.name === 'pass' ? 4 : 10) * (Field.slip ? .3 : 1); p.vx = damp(p.vx, 0, k, dt); p.vz = damp(p.vz, 0, k, dt); }
     if (a.mid && a.t >= a.dur * .5) { const f = a.mid; a.mid = null; f(); }
@@ -3381,19 +3483,20 @@ function updatePerson(p, dt) {
     else if (moveTo(p, g.x, g.z, g.speed, dt) < .32) { p.goto = null; p.vx = p.vz = 0; g.done && g.done(); }
   } else if (p.user && !p.bot && (S.state === 'house' || S.state === 'street' || S.state === 'play')) {
     userUpdate(p, dt);
-  } else if (inMatch && S.state === 'play') aiUpdate(p, dt);
+  } else if (inMatch && S.state === 'play') { if (Gk.isK(p)) Gk.ai(p, dt); else aiUpdate(p, dt); }
   else steer(p, 0, 0, 0, dt);
   if (p.user && p.sitting) { const mv = p === me ? input.world().m : p.pad.m; if (S.state === 'house' && !(p === me && Casa.playing) && mv > .2) { if (p.seat) Casa.stand(p); else { p.sitting = false; p.x = -2.35; } } else { p.vx = p.vz = 0; } }
 
   const ox = p.x, oz = p.z;
   p.x += p.vx * dt; p.z += p.vz * dt;
   if ((p === me || (S.home && p.user)) && (S.state === 'house' || S.state === 'street') && !p.sitting) collideStory(p, ox, oz);
-  else if (inMatch || S.state === 'friend') { p.x = clamp(p.x, -XMAX, XMAX); p.z = clamp(p.z, -zMax(), zMax()); if (Field.net) netBlock(p, ox, oz); }
+  else if (inMatch || S.state === 'friend') { p.x = clamp(p.x, -XMAX, XMAX); p.z = clamp(p.z, -zMax(), zMax()); if (Field.net) netBlock(p, ox, oz); if (inMatch && Gk.isK(p)) Gk.limit(p); }
   const speed = Math.hypot(p.vx, p.vz);
   /* orientação */
   if (!a && !p.sitting) {
     let want = null;
-    if (speed > .35) want = Math.atan2(p.vx, p.vz);
+    if (inMatch && Gk.isK(p) && S.state !== 'goal' && S.state !== 'end') want = p.gkHold > 0 ? -Math.PI / 2 : Math.atan2(ball.x - p.x, ball.z - p.z);
+    else if (speed > .35) want = Math.atan2(p.vx, p.vz);
     else if (inMatch && S.state !== 'goal' && S.state !== 'end' && ball.owner !== p) want = Math.atan2(ball.x - p.x, ball.z - p.z);
     else if (!S.home && (S.state === 'house' || S.state === 'title') && (p.id === 'bia' || p.id === 'juninho' || p.id === 'pedrinho')) want = Math.atan2(0 - p.x, -8.6 - p.z);
     else if ((S.state === 'street') && p.team < 0 && p !== me && p.id !== 'mae') want = Math.atan2(me.x - p.x, me.z - p.z);
@@ -3405,6 +3508,7 @@ function updatePerson(p, dt) {
   let act = p.action;
   if (!act && p.sitting) act = { name: p.seat && p.seat.loop === 'sleep' ? 'sleep' : 'sit', t: 1, dur: 2 };
   if (!act && p.loop) act = { name: p.loop, t: 1, dur: 2 };
+  bodyAux(p, dt);
   const ph = Math.floor(ch.phase / Math.PI);
   /* inclina nas curvas e arrancadas, protege a bola e fica em posição de marcação */
   const turn = a ? 0 : angDiff(prevYaw, p.yaw) / dt, playing = S.state === 'play' && p.team >= 0;
@@ -3490,7 +3594,10 @@ function updateBall(dt) {
     ball.x = me.x + Math.sin(me.yaw) * .33; ball.z = me.z + Math.cos(me.yaw) * .33; ball.y = me.y + 1.0;
   } else if (o) {
     if (ball.script && !(o.action && (o.action.dribble || o.action.special))) ball.script = false;
-    if (!ball.script) {
+    if (o.gkHold > 0 || (o.action && o.action.gk)) {
+      const ac = o.action, y = ac && ac.name === 'gkscoop' ? lerp(.35, 1.05, smooth((ac.t / ac.dur - .4) / .5)) : ac && ac.name === 'gkpunt' ? lerp(1.05, .5, smooth((ac.t / ac.dur - .12) / .3)) : ac && ac.name === 'gkthrow' ? 1.35 : 1.05;
+      ball.x = damp(ball.x, o.x + Math.sin(o.yaw) * .32, 24, dt); ball.z = damp(ball.z, o.z + Math.cos(o.yaw) * .32, 24, dt); ball.y = damp(ball.y, o.y + y, 18, dt);
+    } else if (!ball.script) {
       const sp = Math.hypot(o.vx, o.vz), kicking = o.action && (o.action.name === 'kick' || o.action.name === 'pass');
       const d = kicking ? .46 : .46 + .2 * clamp((sp - 2) / 4, 0, 1) + Math.max(0, Math.sin(o.ch.phase)) * .22 * clamp(sp / 4, 0, 1);
       const tx = o.x + Math.sin(o.yaw) * d - Math.cos(o.yaw) * .07, tz = o.z + Math.cos(o.yaw) * d + Math.sin(o.yaw) * .07;
@@ -3522,6 +3629,7 @@ function updateBall(dt) {
     if (ball.owner && ball.owner.grace <= 0 && !(ball.owner.action && (ball.owner.action.dribble || ball.owner.action.special))) {
       const own = ball.owner;
       for (const q of foes(own)) {
+        if (own.gkHold > 0) break;
         if (q.stun > 0 || q.cd > 0 || Math.hypot(q.x - ball.x, q.z - ball.z) > .56) continue;
         const rate = q.user ? 1.7 : own.user ? DIFF[S.diff].steal : .9;
         if (Math.random() < rate * dt) { own.cd = .7; if (own.action) own.action = null; if (Math.random() < .6) giveBall(q); else { release(own, rnd(-3, 3), 1, rnd(-3, 3)); own.cd = .7; } Sound.kick(.15); if (q.user) { tag(q, 'Roubou!'); } break; }
@@ -3553,7 +3661,7 @@ function touches() {
       if (dot < 0) { ball.vx = (ball.vx - 2 * dot * nx) * .38; ball.vz = (ball.vz - 2 * dot * nz) * .38; ball.vy += 1.2; ball.last = p; ball.shot = ball.curve = null; ball.wall = false; p.cd = .25; Sound.kick(.3); if (rel > 12) tag(p, 'Travou!'); }
     } else if (d < reach && ball.y < .75 && !p.action && d < bd) { best = p; bd = d; }
   }
-  if (best) giveBall(best);
+  if (best) { if (Gk.isK(best)) Gk.collect(best, 'scoop'); else giveBall(best); }
 }
 function checkGoal(px, py, pz) {
   for (const s of [1, -1]) {
@@ -3585,7 +3693,7 @@ function goalKind(sc, own) {
 function goal(team) {
   const sc = ball.last, own = sc && sc.team !== team, kind = goalKind(sc, own);
   Replay.mark();
-  S.score[team]++; if (S.rot) for (const p of teams[team]) S.points[p.id]++;
+  Tempo.more(4); S.score[team]++; if (S.rot) for (const p of teams[team]) S.points[p.id]++;
   ui.score(); setState('goal');
   const hero = sc && !own ? sc : teams[team][0];
   S.hero = hero; S.goalTeam = team; S.goalDone = false; S.party = null; if (!own) { stat(hero, 'goals'); if (hero === me) Prog.goal(ball.shot && ball.shot.by === hero ? ball.shot.key : ''); }
@@ -3602,7 +3710,7 @@ function goal(team) {
     p.action = null;
     if (p.team !== team) p.action = { name: 'sad', t: 0, dur: 8 };
     else if (p === hero) p.action = { name: 'jump', t: 0, dur: 3 };
-    else p.goto = { x: clamp(hero.x - dirOf(hero) * 1.5 + rnd(-1, 1), -9, 9), z: clamp(hero.z + rnd(-1.8, 1.8), -5.5, 5.5), speed: 5, delay: .3 };
+    else p.goto = { x: clamp(hero.x - dirOf(hero) * 1.5 + rnd(-1, 1), -10.8, 10.8), z: clamp(hero.z + rnd(-1.8, 1.8), -5.5, 5.5), speed: 5, delay: .3 };
   }
   cheerCrowd(4.5); Crowd.add(3);
   /* escolhe quem marcou (se for gente) ou um parceiro humano; time só de robô sorteia */
@@ -3684,7 +3792,8 @@ function updateCamera(dt) {
   } else {
     const w = me.team < 0 ? 1 : .52, fx = lerp(me.x, ball.x, w), fz = lerp(me.z, ball.z, w), sep = Math.min(14, Math.hypot(ball.x - me.x, ball.z - me.z));
     const m = me.team === 1 ? -1 : 1;
-    if (S.camMode === 0) { const d = 5.9 + sep * .46 + port * 1.3; pos = [fx - d * m, 3.5 + sep * .22 + port * .8, fz * .5]; look = [fx + 1.7 * m, .45, fz * .86]; }
+    if (S.camMode === 0 && Gk.mine()) { pos = [me.x + 5.4 + port * 1.8, 2.8 + port * .8, me.z * .5]; look = [lerp(me.x - 5.5, ball.x, .4), .9, lerp(me.z, ball.z, .6)]; fov = lerp(.92, 1.2, port); k = 4.5; }
+    else if (S.camMode === 0) { const d = 5.9 + sep * .46 + port * 1.3; pos = [fx - d * m, 3.5 + sep * .22 + port * .8, fz * .5]; look = [fx + 1.7 * m, .45, fz * .86]; }
     else if (S.camMode === 1) { const d = 10.5 + sep * .35 + port * 7; pos = [fx, d * .56, d]; look = [fx, .3, fz * .35]; fov = lerp(.74, 1.08, port); }
     else { const d = 7 + sep * .35 + port * 2; pos = [fx - d * m, d * 1.35, fz * .4]; look = [fx + .8 * m, 0, fz * .75]; }
   }
@@ -3717,6 +3826,9 @@ function update(dt) {
   if (S.state === 'house' && me.z > -7.55 && S.doorOpen) leaveHouse();
   if (S.state === 'pen') updatePen(dt);
   if (S.state === 'play') streetEvents(dt);
+  if (S.state === 'play' && Tempo.on() && !Net.guest) Tempo.tick(dt);
+  if (Tempo.R && !Net.guest) Tempo.restTick(dt);
+  Tempo.hud(); if (Gk.on() && !Net.guest) Gk.update(dt);
   if (S.state === 'look') Look.tick(dt);
   const replaying = S.state === 'replay';
   for (const k in people) {
@@ -3756,6 +3868,149 @@ function update(dt) {
   if (Math.random() < dt * .14) Sound.bird();
   updateCamera(dt);
 }
+/* ===== Modo goleiro: você é a muralha ===== */
+const Gk = {
+  threat: null,
+  on() { return S.mode === 'gk'; },
+  keeper() { return this.on() && teams[1] && teams[1][0] || null; },
+  mine() { return this.on() && me.team === 1 && inGame(); },
+  isK(p) { return this.on() && p.team === 1 && teams[1][0] === p; },
+  place(k) { place(k, GX - .7, 0, -Math.PI / 2); k.loop = 'gkready'; k.gkHold = 0; this.threat = null; },
+  limit(p) {
+    const dv = p.action && p.action.name === 'gkdive' ? 1.7 : 0;
+    p.x = clamp(p.x, GX - 4.1, GX - .35); p.z = clamp(p.z, -(PW + .95 + dv), PW + .95 + dv);
+  },
+  /* onde a bola vai cruzar a linha do goleiro */
+  predict() {
+    const k = this.keeper(); if (!k || ball.vx < 1) return null;
+    const t = (k.x - .1 - ball.x) / ball.vx; if (t < 0 || t > 2.2) return null;
+    return { t, z: ball.z + ball.vz * t, y: Math.max(BR, ball.y + ball.vy * t - 4.9 * t * t) };
+  },
+  /* comandos de quem joga de goleiro (aqui ou pela rede) */
+  command(p, c) {
+    if (!this.isK(p) || S.state !== 'play') return;
+    if (c.k === 'dive') {
+      if (p.action || p.stun > 0 || p.gkHold > 0) return;
+      const pr = this.predict(), i = c.i || p.pad || noPad();
+      let side = 0; if (i.m > .35 && Math.abs(i.z) > .35) side = Math.sign(i.z); else if (pr && Math.abs(pr.z - p.z) > .3) side = Math.sign(pr.z - p.z);
+      const hi = pr ? (pr.y > 1.05 ? 2 : pr.y > .5 ? 1 : 0) : 1;
+      this.dive(p, side, hi);
+    } else if (c.k === 'punt' && p.gkHold > 0) this.punt(p, c.z || 0);
+    else if (c.k === 'throw' && p.gkHold > 0) this.throw(p, c.z || 0);
+    else if (c.k === 'jump' && !p.action && !(p.gkHold > 0)) this.dive(p, 0, 2);
+  },
+  press(kind) {
+    const hold = me.loop === 'gkhold';
+    send({ c: 'gk', k: kind === 'shoot' ? (hold ? 'punt' : 'dive') : (hold ? 'throw' : 'jump'), i: padNow(), z: aimZ() });
+  },
+  dive(k, side, hi) {
+    if (k.action) return;
+    k.yaw = -Math.PI / 2; k.vx = 0;
+    k.action = { name: 'gkdive', gk: 1, t: 0, dur: 1.75, side, high: hi, v0: hi === 2 ? 8 : 9.2 };
+    Sound.noise(.4, 1900, .8, .14, 'bandpass', 0, .02, 420); dust(k.x, k.z, 4);
+  },
+  /* movimento do mergulho: arranca forte, desliza e para */
+  motion(p, a, dt) {
+    const t = a.t, push = t > .08 && t < .62 ? Math.pow(1 - (t - .08) / .54, 1.25) * a.v0 : 0;
+    p.vz = a.side * (push + (t >= .62 ? Math.max(0, 1.1 * (1 - (t - .62) / .3)) : 0));
+    p.vx = damp(p.vx, 0, 8, dt);
+    if (!a.landed && t > .5) { a.landed = 1; dust(p.x, p.z, 10); Sound.bounce(3); }
+  },
+  punt(k, z) {
+    if (k.action) return;
+    k.action = { name: 'gkpunt', gk: 3, t: 0, dur: .95, at: .5, fire: () => {
+      if (ball.owner !== k) return; k.gkHold = 0; const a = clamp(z, -1, 1) * .35 + (k.user ? 0 : rnd(-.25, .25));
+      release(k, -Math.cos(a) * 15.5, 5.3, Math.sin(a) * 15.5); Sound.kick(.9); k.cd = .5; dust(ball.x, ball.z, 5);
+    } };
+  },
+  throw(k, z) {
+    if (k.action) return;
+    k.action = { name: 'gkthrow', gk: 3, t: 0, dur: .8, at: .46, fire: () => {
+      if (ball.owner !== k) return; k.gkHold = 0; const a = clamp(z, -1, 1) * .5 + (k.user ? 0 : rnd(-.4, .4));
+      release(k, -Math.cos(a) * 11, 2.8, Math.sin(a) * 11); Sound.kick(.35); k.cd = .5;
+    } };
+  },
+  collect(k, kind) {
+    ball.owner = k; ball.last = k; ball.script = false; ball.shot = ball.curve = null; ball.wall = false;
+    k.gkHold = k.user && !k.bot ? 7 : rnd(1.4, 2.3); k.cd = 0; this.threat = null;
+    const h = ball.y > 1.2 ? 2 : ball.y > .55 ? 1 : 0;
+    k.action = { name: kind === 'scoop' ? 'gkscoop' : 'gkcatch', gk: 2, t: 0, dur: kind === 'scoop' ? .75 : .7, high: h };
+    k.vx = k.vz = 0; Sound.kick(.2);
+  },
+  /* a bola encostou: pegou ou espalmou? */
+  save(k, dive) {
+    const v = Math.hypot(ball.vx, ball.vy, ball.vz), D = DIFF[S.diff];
+    const skill = k.user && !k.bot ? 1 : [.92, 1, 1.08][S.diff];
+    const eas = clamp(1.08 - v / 17, .1, .93) * (dive ? .86 : 1) * (Math.abs(ball.y - 1) > .75 ? .85 : 1) * skill;
+    const was = this.threat; this.threat = null;
+    if (was) { S.score[1]++; ui.score(); stat(k, 'steals'); if (k === me) Prog.add('saves'); }
+    if (Math.random() < eas) {
+      this.collect(k, ball.y < .45 ? 'scoop' : 'catch');
+      if (was) { tag(k, 'PEGOU!'); Crowd.react('cheer', 1.4); Sound.cheer(.35); }
+    } else {
+      const out = Math.sign(ball.z - k.z) || (Math.random() < .5 ? 1 : -1);
+      ball.vx = -Math.abs(ball.vx) * rnd(.28, .5) - 1.5; ball.vz = out * rnd(2.5, 5.5) + ball.vz * .2; ball.vy = rnd(1.8, 3.6);
+      ball.last = k; ball.shot = ball.curve = null; k.cd = .35; Sound.kick(.55);
+      if (!dive && !k.action) k.action = { name: 'gkpunch', gk: 2, t: 0, dur: .6, side: out };
+      if (was) { tag(k, 'ESPALMOU!'); Crowd.react('ooh', 1.4); Sound.ooh(); S.shake = .15; }
+    }
+  },
+  contact(k) {
+    if (ball.owner || k.cd > 0 || ball.vx < .6) return;
+    const a = k.action, dv = a && a.name === 'gkdive' ? a : null;
+    let zl = .56, zr = .56, y0 = 0, y1 = 1.95;
+    if (dv) {
+      const u = dv.t / dv.dur; if (u < .1 || u > .8) return;
+      if (dv.side > 0) zl += .95; else if (dv.side < 0) zr += .95; else { zl += .3; zr += .3; }
+      [y0, y1] = [[0, .8], [.1, 1.55], [.7, 2.4]][dv.high];
+    } else if (a) return;
+    const dx = ball.x - k.x, dz = ball.z - k.z;
+    if (dx < -.9 || dx > .3 || dz > zl || dz < -zr || ball.y < y0 - .1 || ball.y > y1 + .1) return;
+    this.save(k, !!dv);
+  },
+  /* cruzamentos e chutes perigosos: câmera lenta pra quem joga de goleiro */
+  scan(k) {
+    if (ball.owner || !ball.last || ball.last.team !== 0 || ball.vx < 6.5) { if (this.threat && (ball.owner || ball.vx < 2)) this.threat = null; return; }
+    if (this.threat) return;
+    const pr = this.predict();
+    if (!pr || Math.abs(pr.z) > PW + .2 || pr.y > GH + .1 || pr.t > 1.6) return;
+    this.threat = { t0: S.stateT };
+    if (k.user && !k.bot) S.slowT = 1.1;
+  },
+  update(dt) {
+    const k = this.keeper(); if (!k) return;
+    const live = S.state === 'play' || S.state === 'count';
+    if (live && !k.action && !k.sitting) k.loop = k.gkHold > 0 ? 'gkhold' : 'gkready';
+    if (S.state !== 'play') { this.threat = null; return; }
+    if (k.gkHold > 0) {
+      if (ball.owner !== k) k.gkHold = 0;
+      else { k.gkHold -= dt; if (k.gkHold <= 0 && !k.action) { if (Math.random() < .5) this.throw(k, rnd(-1, 1)); else this.punt(k, rnd(-1, 1)); } }
+    }
+    this.scan(k); this.contact(k);
+  },
+  /* goleiro robô: acompanha a bola, fecha o ângulo e pula na hora do chute */
+  ai(p, dt) {
+    const D = DIFF[S.diff];
+    if (p.gkHold > 0) { steer(p, 0, 0, 0, dt); return; }
+    const bd = GX - ball.x, bz = ball.z;
+    let tx = GX - lerp(.7, 2.4, clamp((8 - bd) / 6, 0, 1)), tz = clamp(bz * clamp(1.05 - bd / 14, .25, .8), -PW + .15, PW - .15);
+    if (ball.owner && ball.owner.team === 0 && bd < 2.8) { tx = GX - 3.6; tz = bz * .5; }
+    const th = this.threat;
+    if (th) {
+      if (th.wait === undefined) th.wait = D.react * (.45 + Math.random() * .6);
+      if ((th.wait -= dt) <= 0 && !th.done && !p.action) {
+        th.done = 1; const pr = this.predict();
+        if (pr) {
+          const zt = pr.z + (Math.random() - .5) * [1.5, .9, .5][S.diff], dz = zt - p.z;
+          if (Math.abs(dz) < .45 && pr.y < 1.6) th.stand = zt; else this.dive(p, Math.sign(dz) || 1, pr.y > 1.05 ? 2 : pr.y > .5 ? 1 : 0);
+        }
+      }
+      if (th.stand !== undefined) tz = th.stand;
+    }
+    if (p.action) return;
+    moveTo(p, tx, tz, 4.4 * D.speed + 1, dt);
+  }
+};
 /* ===== Finalizações especiais ===== */
 /* f = à frente, r = à direita, y = altura do ponto em que o corpo acerta a bola */
 const LANCES = {
@@ -3835,7 +4090,7 @@ function cross(p) {
   if (ball.owner !== p) { if (p.user) tag(p, 'Precisa da bola!', 'warn'); return false; }
   const m = mates(p)[0];
   if (!m) { if (p.user) tag(p, 'Sem parceiro pra cruzar', 'warn'); return false; }
-  const dir = dirOf(p), mx = clamp(lerp(m.x, dir * (GX - 3.8), .5), -8, 8), mz = clamp(m.z * .65, -3.5, 3.5);
+  const dir = dirOf(p), mx = clamp(lerp(m.x, dir * (GX - 3.8), .5), -10, 10), mz = clamp(m.z * .65, -3.5, 3.5);
   const T = clamp(Math.hypot(mx - p.x, mz - p.z) / 8, .85, 1.3), a = Math.atan2(mx - p.x, mz - p.z);
   p.yaw = a;
   p.action = { name: 'pass', t: 0, dur: .42, at: .15, fire: () => {
@@ -3870,7 +4125,10 @@ const PARTY = {
   robo: { label: 'Robô', anim: 'robo', dur: 7 },
   giro: { label: 'Giro no ar', anim: 'giro', dur: 2.2 },
   flecha: { label: 'Flechada', anim: 'flecha', dur: 2.6, times: 2 },
-  coracao: { label: 'Coração', anim: 'coracao', dur: 7 }
+  coracao: { label: 'Coração', anim: 'coracao', dur: 7 },
+  musculo: { label: 'Musculoso', anim: 'musculo', dur: 6 },
+  telefone: { label: 'Alô?', anim: 'telefone', dur: 6 },
+  surfe: { label: 'Surfista', anim: 'surfe', dur: 6 }
 };
 function celebrate(key, auto) {
   if (S.state !== 'goal' || S.goalDone) return;
@@ -3906,12 +4164,13 @@ function replayStart() { ui.hideParty(); S.party = null; clearTags(); setState('
 function replayEnd() { if (S.state !== 'replay') return; Replay.stop(); afterGoal(); }
 function afterGoal() {
   if (S.pen) return penAfter();
+  if (Tempo.on() && S.clk.t >= Tempo.lim()) return Tempo.endHalf();
   /* target 0 = gols sem fim: só acaba no botão Encerrar partida */
   if (S.rot) {
-    if (S.target && S.order.some(k => S.points[k] >= S.target)) return endMatch(S.goalTeam);
+    if (S.target && S.target !== 90 && S.order.some(k => S.points[k] >= S.target)) return endMatch(S.goalTeam);
     S.round++; S.score = [0, 0]; setTeams(rotation(S.round)); ui.score(); return kickoff(0);
   }
-  if (S.target && S.score[S.goalTeam] >= S.target) endMatch(S.goalTeam); else kickoff(1 - S.goalTeam);
+  if (S.target && !Tempo.on() && S.score[S.goalTeam] >= S.target) endMatch(S.goalTeam); else kickoff(1 - S.goalTeam);
 }
 /* ===== Natal: neve, enfeites, gorros e o Papai Noel passando ===== */
 const Natal = {
@@ -3970,7 +4229,7 @@ const Natal = {
 /* ===== Multiplayer online e chat de voz =====
    O celular de quem cria a sala roda a partida. Os outros mandam os comandos
    e recebem de volta as posições (ligação direta entre os aparelhos, via PeerJS). */
-const NET_VER = 5, ROOM = 'peladadechinelo-v1-', MAX_PEOPLE = 4;
+const NET_VER = 6, ROOM = 'peladadechinelo-v1-', MAX_PEOPLE = 4;
 const PEER_URLS = [
   'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
   'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',
@@ -4033,7 +4292,7 @@ const Net = {
       }
     }
     $('netSpec').textContent = V.spec.length ? `Assistindo: ${V.spec.join(', ')}` : '';
-    $('netTeamsLab').textContent = V.cfg.mode === 'rod' ? 'Quem começa sozinho fica no Time A' : 'Times';
+    $('netTeamsLab').textContent = V.cfg.mode === 'rod' ? 'Quem começa sozinho fica no Time A' : V.cfg.mode === 'gk' ? 'Time A: atacantes · Time B: goleiro' : 'Times';
     targetLabels(V.cfg.mode, 'data-net-target', 'netTargetLab');
     const camp = V.cfg.mode === 'camp', tor = V.cfg.mode === 'torneio';
     $('netRules').hidden = camp; $('netSwap').hidden = camp || tor; $('netCampInfo').hidden = !camp && !tor; $('netCampInfo').textContent = tor ? (V.tour || '') : (V.camp || '');
@@ -4258,7 +4517,7 @@ const Net = {
     this.playing = false;
     if (camp && Camp.data.i > 2) { Camp.data.i = 0; Camp.save(); }
     this.first = this.lineup(); this.names = this.allNames(); this.looks = this.allLooks(); this.matchShirt = S.shirt;
-    this.matchCfg = camp ? { ...this.cfg, ...Camp.rules(Camp.phase(), this.cfg.diff), phase: Camp.phase() } : tor ? { ...this.cfg, mode: '1v1', target: this.cfg.target || 3, tour: { stage: this.first.tour.stage, final: this.first.tour.final } } : { ...this.cfg };
+    this.matchCfg = camp ? { ...this.cfg, ...Camp.rules(Camp.phase(), this.cfg.diff), phase: Camp.phase() } : tor ? { ...this.cfg, mode: '1v1', target: (this.cfg.target === 90 ? 3 : this.cfg.target || 3), tour: { stage: this.first.tour.stage, final: this.first.tour.final } } : { ...this.cfg };
     const data = this.startData();
     this.events = []; this.send(data); this.begin(data); this.playing = true; this.roster(); if (this.matchCfg.mode === 'pen') penStart(); else kickoff(0);
   },
@@ -4276,9 +4535,9 @@ const Net = {
     S.tour = d.cfg.tour && typeof d.cfg.tour.stage === 'string' ? { stage: d.cfg.tour.stage.slice(0, 20), final: !!d.cfg.tour.final } : null;
     if (d.cfg.mode === 'camp') S.camp = { i: clamp(d.cfg.phase | 0, 0, 2), foes: d.lineup[1] };
     for (const k of KEYS) { const p = people[k]; p.user = d.humans.includes(k); p.pad = noPad(); }
-    me = people[this.myKey];
-    if (d.cfg.mode === 'casa') { applyNames(); dressUp(); Casa.enter(d.humans); if (this.guest) this.playing = true; this.hard = true; $('bMic').hidden = false; return; }
-    setupMatch(d.lineup, d.order, d.shirt);
+    me = people[this.myKey]; Casa.close();
+    if (d.cfg.mode === 'casa') { applyNames(); dressUp(); Casa.enter(d.humans); S.restOn = !!d.cfg.rest; if (this.guest) this.playing = true; this.hard = true; $('bMic').hidden = false; return; }
+    setupMatch(d.lineup, d.order, d.shirt); if (d.half && this.guest) Tempo.restore(d.half);
     if (this.guest) {
       const pen = d.cfg.mode === 'pen';
       if (pen) { S.pen = { turn: 0, kicks: [[], []], n: 0, phase: 'setup', who: d.lineup[0][0], gk: d.lineup[1][0] }; ui.score(); }
@@ -4316,7 +4575,7 @@ const Net = {
   snapshot() {
     const goal = S.state === 'goal' || S.state === 'end';
     return {
-      t: 's', st: S.state, sT: r2(S.stateT), gg: S.gag || 0, br: S.broken, sc: S.score, pt: S.points, ln: S.lineup, cn: Crowd.count() + Crowd.queue, cr: r2(Math.max(-1, S.crowd || 0)), sh: r2(S.shake || 0),
+      t: 's', st: S.state, sT: r2(S.stateT), gg: S.gag || 0, br: S.broken, sc: S.score, pt: S.points, ck: S.clk ? [S.clk.h, r2(S.clk.t), r2(S.clk.add), S.clk.ann] : 0, rl: S.restOn ? r2(S.restLeft) : 0, ln: S.lineup, cn: Crowd.count() + Crowd.queue, cr: r2(Math.max(-1, S.crowd || 0)), sh: r2(S.shake || 0),
       g: goal ? { h: S.hero && S.hero.id, c: S.chooser, q: S.party, w: S.winner, ws: S.winners } : 0,
       pk: S.pen ? { n: S.pen.n, t: S.pen.turn, ph: S.pen.phase, w: S.pen.who, k: S.pen.gk, len: S.pen.kicks.map(k => k.length), last: S.pen.kicks.map(k => k.slice(-6)) } : 0,
       b: [r2(ball.x), r2(ball.y), r2(ball.z), r2(ball.vx), r2(ball.vz), ball.owner ? ball.owner.id : 0],
@@ -4332,6 +4591,7 @@ const Net = {
     this.snap = s; this.age = 0; this.lastSnap = Date.now();
     if (this.weak) { this.weak = false; ui.objective(''); }
     if (JSON.stringify(s.ln) !== JSON.stringify(S.lineup)) { setTeams(s.ln); this.hard = true; }
+    if (s.ck) S.clk = { h: s.ck[0], t: s.ck[1], add: s.ck[2], ann: s.ck[3] }; S.restLeft = s.rl || 0;
     S.gag = s.gg || null; S.broken = s.br || [];
     const q = s.pk;
     if (q) {
@@ -4373,12 +4633,13 @@ const Net = {
       const ch = p.ch; ch.lean = q[8]; ch.accel = q[9]; ch.ready = q[10]; ch.ball = q[11]; ch.trap = q[12];
       ch.node.at(p.x, p.y, p.z); ch.node.r[1] = p.yaw;
       const speed = Math.hypot(p.vx, p.vz), ph = Math.floor(ch.phase / Math.PI);
+      bodyAux(p, dt);
       animate(ch, dt, speed, p.action || (p.loop ? { name: p.loop, t: 1, dur: 2 } : null), S.state === 'car' && s.b[5] === k && !p.action);
       if (p === me && speed > 1 && Math.floor(ch.phase / Math.PI) !== ph) Sound.step(.02 + speed * .006);
       if (Field.slip) splash(p, speed, dt); else if (Weather.rain && p.team >= 0) wetSplash(p, speed, dt);
       dirty(p);
     }
-    S.crowd -= dt; Crowd.update(dt, false);
+    S.crowd -= dt; Crowd.update(dt, false); Tempo.hud();
     if (s && !replaying) {
       const b = s.b, px = ball.x, pz = ball.z, tx = b[0] + b[3] * ahead, tz = b[2] + b[4] * ahead, jump = hard || Math.hypot(tx - ball.x, tz - ball.z) > 3.5;
       ball.held = ball.script = false; ball.owner = b[5] ? people[b[5]] : null;
@@ -4695,6 +4956,14 @@ const SHOP = {
   'shorts:6': 40, 'shorts:7': 40, 'shorts:8': 40, 'shorts:9': 40,
   'boots:6': 80, 'boots:7': 80, 'boots:8': 40, 'boots:9': 40,
   'hair:6': 40, 'hair:7': 40, 'hair:8': 40, 'hair:9': 40,
+  'shorts:10': 40, 'shorts:11': 40, 'shorts:12': 40, 'shorts:13': 40, 'shorts:14': 60, 'shorts:15': 120,
+  'boots:10': 60, 'boots:11': 60, 'boots:12': 60, 'boots:13': 100, 'boots:14': 60, 'boots:15': 150,
+  'hair:10': 40, 'hair:11': 40, 'hair:12': 40, 'hair:13': 40,
+  'chinelo:1': 30, 'chinelo:2': 30, 'chinelo:3': 30, 'chinelo:4': 30, 'chinelo:5': 40, 'chinelo:6': 40, 'chinelo:7': 40, 'chinelo:8': 50, 'chinelo:9': 120,
+  'acc:4': 40, 'acc:5': 40, 'acc:6': 200, 'acc:7': 80,
+  'ball:1': 60, 'ball:2': 60, 'ball:3': 60, 'ball:4': 80, 'ball:5': 150, 'ball:6': 80, 'ball:7': 100,
+  'party:musculo': 50, 'party:telefone': 50, 'party:surfe': 70,
+  'shirt:#16a34a': 40, 'shirt:#dc2626': 40, 'shirt:#6366f1': 40, 'shirt:#14b8a6': 40, 'shirt:#facc15': 60,
   'shirt:#111827': 40, 'shirt:#7c3aed': 40, 'shirt:#ff7a1a': 40, 'shirt:#0ea5e9': 40, 'shirt:#ff4fa3': 60, 'shirt:#d4af37': 150
 };
 const LANCE_STAT = { chip: 'Cavadinha', curve: 'Trivela', letra: 'De letra', heel: 'Calcanhar', volley: 'Voleio', header: 'Cabeçada', bicycle: 'Bicicleta', folha: 'Folha seca' };
@@ -4713,6 +4982,10 @@ const ACH = [
   { id: 'agua', name: 'Hidratado', desc: 'Beba 10 copos de água em casa', k: 'drinks', n: 10, c: 40 },
   { id: 'sono', name: 'Dorminhoco', desc: 'Tire 3 cochilos', k: 'naps', n: 3, c: 30 },
   { id: 'hoq', name: 'Rei do videogame', desc: 'Ganhe 3 vezes do robô no videogame', k: 'hockey', n: 3, c: 50 },
+  { id: 'gk20', name: 'Paredão', desc: 'Faça 20 defesas de goleiro', k: 'saves', n: 20, c: 60 },
+  { id: 'gk100', name: 'Santo goleiro', desc: 'Faça 100 defesas de goleiro', k: 'saves', n: 100, c: 150 },
+  { id: 'loja5', name: 'Cliente fiel', desc: 'Compre 5 itens na loja', k: 'items', n: 5, c: 50 },
+  { id: 'loja15', name: 'Dono da loja', desc: 'Compre 15 itens na loja', k: 'items', n: 15, c: 150 },
   { id: 'amigo', name: 'Amigo de fé', desc: 'Adicione um amigo', k: 'friends', n: 1, c: 30 },
   { id: 'online', name: 'Jogou online', desc: 'Jogue uma partida online', k: 'online', n: 1, c: 40 },
   { id: 'lama', name: 'Pé na lama', desc: 'Ganhe uma partida na chuva', k: 'rainWin', n: 1, c: 40 },
@@ -4726,7 +4999,7 @@ const Prog = {
     if (d && typeof d === 'object') this.d = { coins: Math.max(0, d.coins | 0), st: d.st || {}, ach: d.ach || {}, own: d.own || {}, best: d.best || { goals: 0 } };
   },
   save() { store('pelada-prog', JSON.stringify(this.d)); },
-  get(k) { return k === 'tipos' ? Object.keys(LANCE_STAT).filter(x => this.d.st['g_' + x] > 0).length : (this.d.st[k] || 0); },
+  get(k) { return k === 'items' ? Object.keys(this.d.own).length : k === 'tipos' ? Object.keys(LANCE_STAT).filter(x => this.d.st['g_' + x] > 0).length : (this.d.st[k] || 0); },
   add(k, n = 1) { if (Net.guest && k === 'goals') return; this.d.st[k] = (this.d.st[k] || 0) + n; this.check(); this.save(); this.draw(); },
   coins(n, why) { this.d.coins += n; this.save(); this.draw(); if (why) this.toast(`+${n} moedas · ${why}`, 'coin'); },
   check() {
@@ -4748,7 +5021,7 @@ const Prog = {
     const id = el.dataset.buy, price = SHOP[id];
     if (this.ask === el && Date.now() - this.askT < 5000) {
       if (this.d.coins < price) { this.ask = null; this.toast(`Faltam ${price - this.d.coins} moedas. Jogue partidas pra ganhar mais!`, 'warn'); return false; }
-      this.d.coins -= price; this.d.own[id] = 1; this.ask = null; this.save(); this.refreshLocks(); this.draw(); Sound.cheer && Sound.cheer(.3); this.toast('Comprado!', 'coin'); return true;
+      this.d.coins -= price; this.d.own[id] = 1; this.ask = null; this.check(); this.save(); this.refreshLocks(); this.draw(); Sound.cheer && Sound.cheer(.3); this.toast('Comprado!', 'coin'); return true;
     }
     this.ask = el; this.askT = Date.now();
     this.toast(this.d.coins >= price ? `Comprar por ${price} moedas? Toque de novo.` : `Custa ${price} moedas. Você tem ${this.d.coins}.`, this.d.coins >= price ? 'coin' : 'warn');
@@ -5115,6 +5388,95 @@ function shards(x, y, z, side) {
   for (let i = 0; i < 60; i++) addPart({ x: x + rnd(-.55, .55), y: y + rnd(-.4, .4), z, vx: rnd(-1.8, 1.8), vy: rnd(-.5, 3), vz: -side * rnd(.4, 3), g: 7, c: i % 3 ? GLASS : SPARK, a: 1, s: rnd(.05, .12), life: rnd(.7, 1.6), max: 1.2 });
 }
 const GLASS = [.82, .95, 1];
+/* ===== Tempo: partida de 90s (2 tempos de 45s), acréscimo e intervalo na casa ===== */
+const HALFT = 45, RESTT = 16;
+const Tempo = {
+  R: null, rn: -1, last: '',
+  /* a partida é cronometrada? (goleiro sempre é) */
+  on() { return S.mode === 'gk' || (S.target === 90 && !S.pen && !S.rot && !S.camp && !['pen', 'rod', 'casa'].includes(S.mode)); },
+  reset() { S.clk = { h: 1, t: 0, add: 0, ann: 0 }; S.restOn = false; S.restLeft = 0; this.R = null; this.last = ''; },
+  lim() { return HALFT + Math.ceil(S.clk.add); },
+  /* acréscimo: gol, queda e outras paradas */
+  more(s) { if (S.clk && this.on() && S.state === 'play') S.clk.add = Math.min(15, S.clk.add + s); },
+  label() {
+    const c = S.clk; if (!c) return '';
+    const f = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+    return c.t < HALFT ? f((c.h - 1) * HALFT + c.t) : `${f(c.h * HALFT)} +${Math.floor(c.t - HALFT) + 1}s`;
+  },
+  tick(dt) {
+    const c = S.clk; c.t += dt;
+    if (c.t >= HALFT && !c.ann) {
+      c.ann = 1; const a = Math.ceil(c.add);
+      if (a > 0) { ui.announce('ACRÉSCIMO', `+${a} segundo${a > 1 ? 's' : ''}`, 1.6); Sound.whistle(1); }
+    }
+    if (c.t >= this.lim()) this.endHalf();
+  },
+  endHalf() {
+    if (S.clk.h === 1) return this.startRest();
+    const [a, b] = S.score; endMatch(a > b ? 0 : b > a ? 1 : -1);
+  },
+  /* ---------- intervalo ---------- */
+  startRest() {
+    setState('half'); Sound.whistle(3); ui.hideParty();
+    ui.announce('FIM DO 1º TEMPO', 'Todo mundo pra casa beber água!', 2);
+    this.R = {
+      lineup: S.lineup, score: S.score.slice(), shirt: S.shirtA, left: RESTT,
+      stats: Object.fromEntries(KEYS.map(k => [k, people[k].stats])), clk: { h: 2, t: 0, add: 0, ann: 0 }
+    };
+    later(2.1, () => this.goHouse());
+  },
+  goHouse() {
+    const R = this.R; if (!R) return;
+    if (Net.on && Net.host) Net.startRest(); else Casa.enter(Net.on ? Net.players.map(p => p.key) : ['me']);
+    this.R = R; S.restOn = true; S.restLeft = R.left; this.rn = -1;
+    KEYS.forEach((k, i) => {
+      const p = people[k]; p.drank = false;
+      if (!p.user) p.goto = { x: .9 + i * .5, z: -14.1 + (i % 2) * .15, speed: 3.4, delay: .4 + i * .5 };
+    });
+  },
+  /* só no dono da partida: bots bebem, e acaba quando todos beberam ou o tempo passa */
+  restTick(dt) {
+    const R = this.R; if (!R || S.state !== 'house') return;
+    R.left -= dt; S.restLeft = R.left;
+    let all = true;
+    for (const k of KEYS) {
+      const p = people[k];
+      if (p.user) { if (!p.drank) all = false; continue; }
+      if (!p.drank && !p.goto && !p.action) { const q = Casa.kinds(p); if (q === 'water' || q === 'fridge') { Casa.act(p, q); p.drank = true; } else p.goto = { x: 1.3, z: -14.0, speed: 3, delay: 0 }; }
+    }
+    if (all && R.left > 2 && RESTT - R.left > 6) R.left = 2;
+    if (R.left <= 0) this.endRest();
+  },
+  endRest() {
+    const R = this.R; if (!R) return; this.R = null; S.restOn = false;
+    Casa.close(); ui.objective('');
+    if (Net.on && Net.host) return Net.startHalf2(R);
+    setupMatch(R.lineup, null, R.shirt); this.restore({ sc: R.score, clk: R.clk }, R.stats); ui.matchTip(); kickoff(1);
+  },
+  restore(h, stats) {
+    S.score = h.sc.slice(); S.clk = Object.assign({ h: 2, t: 0, add: 0, ann: 0 }, h.clk);
+    if (stats) for (const k in stats) if (people[k] && stats[k]) people[k].stats = stats[k];
+    ui.score();
+  },
+  /* chamado todo quadro: relógio na placa e contagem do intervalo */
+  hud() {
+    if (S.restOn) { const n = Math.max(0, Math.ceil(S.restLeft || 0)); if (n !== this.rn) { this.rn = n; ui.objective(`Intervalo! Bebe água na casa · volta em ${n}s`); } }
+    if (!this.on() || !S.clk || !inGame()) return;
+    const l = this.label(); if (l !== this.last) { this.last = l; $('goalTo').textContent = l; }
+  }
+};
+Object.assign(Net, {
+  startRest() {
+    this.playing = false;
+    const d = { ...this.startData(), humans: this.players.map(p => p.key), cfg: { ...this.matchCfg, mode: 'casa', rest: true } };
+    this.events = []; this.send(d); this.begin(d); this.playing = true; this.roster();
+  },
+  startHalf2(R) {
+    this.playing = false;
+    const d = { ...this.startData(), lineup: R.lineup, cfg: this.matchCfg, half: { sc: R.score, clk: R.clk } };
+    this.events = []; this.send(d); this.begin(d); Tempo.restore(d.half, R.stats); this.playing = true; this.roster(); kickoff(1);
+  }
+});
 /* ===== Torcida que vai juntando ===== */
 const FANS = [
   { skin: '#a86c45', shirt: '#d94c3d', shorts: '#2d3550', hair: '#1a100a', style: 'curto' },
@@ -5421,7 +5783,7 @@ const ui = {
     e.hidden = false; void e.offsetWidth; e.classList.add('show'); ui.annLeft = dur;
   },
   score() {
-    $('scA').textContent = S.score[0]; $('scB').textContent = S.score[1]; $('goalTo').textContent = S.pen ? (S.target ? 'pên.' : 'pên. ∞') : S.target ? 'até ' + S.target : '∞';
+    $('scA').textContent = S.score[0]; $('scB').textContent = S.score[1]; $('goalTo').textContent = S.pen ? (S.target ? 'pên.' : 'pên. ∞') : Tempo.on() && S.clk ? Tempo.label() : S.target === 90 ? '90s' : S.target ? 'até ' + S.target : '∞';
     $('score').classList.toggle('rot', S.rot);
     /* bolinhas das cobranças */
     for (let t = 0; t < 2; t++) {
@@ -5436,7 +5798,7 @@ const ui = {
   /* a dica espera a contagem acabar para não ficar em cima dela */
   matchTip() {
     const keys = matchMedia('(pointer:coarse)').matches ? 'Deslize o dedo em “Drible” e “Golaço” pra escolher o lance' : 'Teclas 1 a 8: dribles · Z X T G V R B N H: golaços';
-    ui.nextTip = S.mode === 'pen' ? '' : !S.target ? 'Gols sem fim! Pra terminar: Pausa → Encerrar partida' : Field.slip ? 'A lona escorrega! Cuidado nas curvas' : Weather.snow ? 'Feliz Natal! Cada gol toca o sininho' : Weather.rain ? 'Chovendo! Escorrega, e o carrinho vai longe' : Field.curb && Math.random() < .5 ? 'Cuidado: chute alto demais quebra vidraça!' : keys;
+    ui.nextTip = S.mode === 'pen' ? '' : !S.target && !Tempo.on() ? 'Gols sem fim! Pra terminar: Pausa → Encerrar partida' : Field.slip ? 'A lona escorrega! Cuidado nas curvas' : Weather.snow ? 'Feliz Natal! Cada gol toca o sininho' : Weather.rain ? 'Chovendo! Escorrega, e o carrinho vai longe' : Field.curb && Math.random() < .5 ? 'Cuidado: chute alto demais quebra vidraça!' : keys;
   },
   showParty(choose) {
     $('partyGrid').hidden = !choose; $('partyT').hidden = !choose; $('party').classList.toggle('mini', !choose);
@@ -5448,7 +5810,7 @@ const ui = {
   modeTexts() {
     const b = S.names.bia, j = S.names.juninho, p = S.names.pedrinho;
     $('m22').textContent = `Você e ${b} contra ${j} e ${p}`; $('m21').textContent = `Você e ${b} contra ${j}`; $('m12').textContent = `Desafio: você sem parceiro contra ${j} e ${p}`;
-    $('m11').textContent = `Você contra ${j}`; $('mpen').textContent = `Bata e defenda contra ${j}`; $('mrod').textContent = `A cada gol muda quem joga sozinho: você, ${b} e ${j}`;
+    $('m11').textContent = `Você contra ${j}`; $('mgk').textContent = `Você é o goleiro: 90s contra ${b} e ${j}`; $('mpen').textContent = `Bata e defenda contra ${j}`; $('mrod').textContent = `A cada gol muda quem joga sozinho: você, ${b} e ${j}`;
   },
   end(win) {
     const won = S.winners ? S.winners.includes(me.id) : me.team === win, watch = me.team < 0;
@@ -5459,7 +5821,7 @@ const ui = {
     const n = Crowd.count() + 2, st = me.stats || { goals: 0, dribbles: 0, nutmegs: 0, steals: 0 };
     $('endText').textContent = (S.rot ? ui.points() + '. ' : '') + (watch || draw ? '' : won ? 'Hoje o campo é seu. ' : 'Pede revanche! ') + `${n} pessoas pararam pra assistir.` + (Net.guest ? ' O dono da sala escolhe a revanche.' : '');
     $('stG').textContent = st.goals; $('stD').textContent = st.dribbles; $('stC').textContent = st.nutmegs; $('stR').textContent = st.steals;
-    $('stRl').textContent = S.pen ? 'defesas' : 'roubadas';
+    $('stRl').textContent = S.pen || S.mode === 'gk' ? 'defesas' : 'roubadas';
     if (!S.paid && !watch) { S.paid = true; const got = Prog.end(!!won, st.goals); $('endText').textContent += ` Você ganhou ${got} moedas!`; }
     $('again').hidden = $('again2').hidden = $('goHome').hidden = Net.guest;
     $('again').textContent = 'Revanche'; $('again2').textContent = Net.on ? 'Voltar pra sala' : 'Mudar times'; $('menu2').textContent = Net.on ? 'Sair da sala' : 'Voltar ao início';
@@ -5486,6 +5848,7 @@ function autoShot(p) {
 }
 function command(p, c) {
   if (c.c === 'pk') return penCommand(p, c);
+  if (c.c === 'gk') return Gk.command(p, c);
   if (c.c === 'party') { if (S.state === 'goal' && S.chooser === p.id && S.stateT > .5 && S.stateT < 18 && Object.hasOwn(PARTY, c.k)) celebrate(c.k); return; }
   if (c.c === 'next') {
     if (p !== me && S.chooser !== p.id) return;
@@ -5530,6 +5893,7 @@ const input = {
   shootDown() {
     if (S.paused || Net.menu) return;
     if (S.state === 'pen') return penUI.down();
+    if (Gk.mine()) return this.live() && Gk.press('shoot');
     if (contextAction()) return doContext();
     if (!this.live()) return;
     /* bola no alto: finaliza de primeira */
@@ -5544,7 +5908,7 @@ const input = {
     /* direcional para o lado escolhe o canto do gol */
     send({ c: 'shot', p, z: aimZ(), i: padNow() });
   },
-  passDown() { if (this.live()) send({ c: 'pass', i: padNow() }); },
+  passDown() { if (Gk.mine()) return this.live() && Gk.press('pass'); if (this.live()) send({ c: 'pass', i: padNow() }); },
   dribble(k) { if (this.live()) send({ c: 'drib', k, i: padNow() }); },
   special(k) { if (this.live()) send({ c: 'spec', k, z: aimZ() }); }
 };
@@ -5556,7 +5920,7 @@ function setPause(v) {
   if (Net.on) { if (!Net.playing) return; Net.menu = v; } else S.paused = v;
   ui.screen(v ? 'pause' : null);
   const inMatch = inGame() && S.state !== 'end'; $('restart').hidden = !inMatch || Net.guest; $('reteam').hidden = !inMatch || Net.guest;
-  $('finish').hidden = !inMatch || Net.guest || !!S.target;
+  $('finish').hidden = !inMatch || Net.guest || (!!S.target && S.target !== 90 && S.mode !== 'gk');
   $('pauseT').textContent = Net.on ? 'Menu (o jogo continua)' : 'Jogo parado';
   $('reteam').textContent = Net.on ? 'Voltar pra sala' : S.camp ? 'Ver campeonato' : 'Mudar times'; $('menu').textContent = Net.on ? 'Sair da sala' : 'Voltar ao início';
 }
@@ -5602,7 +5966,7 @@ function takeNames() {
 function targetLabels(mode, attr, lab) {
   const pen = mode === 'pen';
   $(lab).textContent = pen ? 'Cobranças de cada time' : 'Ganha quem fizer';
-  for (const b of document.querySelectorAll(`[${attr}]`)) { const v = b.getAttribute(attr); b.textContent = v === '0' ? (pen ? '∞' : '∞ gols') : pen ? v : v + ' gols'; }
+  for (const b of document.querySelectorAll(`[${attr}]`)) { const v = b.getAttribute(attr); b.textContent = v === '0' ? (pen ? '∞' : '∞ gols') : v === '90' ? '90s' : pen ? v : v + ' gols'; b.hidden = pen && v === '90'; }
 }
 function bindUI() {
   penUI.bind(); Look.build(); Camp.bind(); Casa.bind(); Prog.bind();
@@ -5646,7 +6010,7 @@ function bindUI() {
 
   /* painel de comemorações */
   for (const [k, P] of Object.entries(PARTY)) {
-    const b = document.createElement('button'); b.dataset.party = k; b.textContent = P.label; $('partyGrid').appendChild(b);
+    const b = document.createElement('button'); b.dataset.party = k; b.textContent = P.label; if (SHOP['party:' + k]) b.dataset.buy = 'party:' + k; $('partyGrid').appendChild(b);
     b.addEventListener('click', () => { if (S.stateT < .5 || S.stateT > 18) return; Sound.pop(); send({ c: 'party', k }); b.blur(); });
   }
   $('bNext').addEventListener('click', e => { send({ c: 'next' }); e.currentTarget.blur(); });
@@ -5734,12 +6098,14 @@ function hud(dt) {
   show('crowdChip', match && st !== 'replay' && !S.pen && !S.paused && !Net.menu);
   show('replayBar', live && st === 'replay'); if (st === 'replay') show('replaySkip', !Net.guest || S.chooser === me.id);
   if (match) text('crowdN', String(Crowd.count() + 2));
-  show('skip', live && !S.home && (st === 'house' || st === 'street' || st === 'friend')); show('homeExit', live && !!S.home && st === 'house' && !Net.guest);
+  show('skip', live && !S.home && (st === 'house' || st === 'street' || st === 'friend')); show('homeExit', live && !!S.home && !S.restOn && st === 'house' && !Net.guest);
   const c = live ? contextAction() : null; show('action', !!c); if (c) text('action', c.label);
   if (playing) {
+    if (Gk.mine()) { const hold = me.loop === 'gkhold'; text('shootL', hold ? 'Chutão' : 'Mergulho'); text('passL', hold ? 'Lançar' : 'Pular'); }
+    flag('pad', 'gk', Gk.mine());
     const has = ball.owner === me, air = looseNear(me, 1.9, .6, 2.8), near = has || looseNear(me, 1.05, 0, 1), mate = mates(me).length > 0;
-    text('shootL', air ? (ball.y > 1.3 ? 'Cabeça' : 'Voleio') : near || input.charge >= 0 ? 'Chute' : Math.hypot(me.vx, me.vz) > 4.9 ? 'Carrinho' : 'Bote');
-    text('passL', has ? (mate ? 'Passe' : 'Tabela') : (mate ? 'Toca!' : 'Bote'));
+    if (!Gk.mine()) text('shootL', air ? (ball.y > 1.3 ? 'Cabeça' : 'Voleio') : near || input.charge >= 0 ? 'Chute' : Math.hypot(me.vx, me.vz) > 4.9 ? 'Carrinho' : 'Bote');
+    if (!Gk.mine()) text('passL', has ? (mate ? 'Passe' : 'Tabela') : (mate ? 'Toca!' : 'Bote'));
     flag('bDrib', 'off', !has); flag('bGol', 'off', !has && !air); flag('bRun', 'held', input.run);
   }
   if (input.charge >= 0 && !S.paused) input.charge += dt;
@@ -5807,7 +6173,7 @@ async function boot() {
   loadNames(); Look.load(); Camp.load(); Resume.load(); S.level = firstLevel();
   try { renderer = new Renderer($('gl'), S.level); renderer.setQuality(S.level); renderer.resizeCanvas(); initGame(renderer); setLevel(S.level); }
   catch (e) { console.error(e); $('loading').textContent = 'Este aparelho não conseguiu abrir os gráficos 3D (WebGL 2). Atualize o navegador ou abra em outro aparelho.'; return; }
-  bindUI(); $('loading').hidden = true; ui.screen('title'); Net.init(); Amigos.init();
+  bindUI(); Ball.load(); $('loading').hidden = true; ui.screen('title'); Net.init(); Amigos.init();
   $('gl').addEventListener('webglcontextlost', e => { e.preventDefault(); Resume.save(true); $('loading').hidden = false; $('loading').textContent = 'Os gráficos pararam. Recarregando…'; setTimeout(() => location.reload(), 600); });
   const resize = () => R.resizeCanvas();
   window.addEventListener('resize', resize); if (window.ResizeObserver) new ResizeObserver(resize).observe($('gl'));
@@ -5834,7 +6200,7 @@ async function boot() {
   };
   requestAnimationFrame(loop);
 }
-window.__pelada = { dribble: (p, k) => dribble(p, k, null), lance: (p, k) => lance(p, k, .8, 0), giveBall: p => giveBall(p), doContext: () => doContext(), Casa, Amigos, S, Replay, Gag, Camp, Weather, Look, endMatch: w => endMatch(w), update, hud, frame, setLevel, crowdCount: () => Crowd.count(), get Prog() { return Prog; }, get Tour() { return Tour; }, get Net() { return Net; }, get Crowd() { return Crowd; }, get R() { return R; }, get W() { return W; }, get ball() { return ball; }, get me() { return me; }, get people() { return people; }, get cam() { return cam; }, get teams() { return teams; }, Net, command, draw: () => render(), startStory, skipIntro, startMatch, contextAction, dribble, lance, cross, celebrate, finishGoal, input };
+window.__pelada = { Gk, Tempo, animate, dribble: (p, k) => dribble(p, k, null), lance: (p, k) => lance(p, k, .8, 0), giveBall: p => giveBall(p), doContext: () => doContext(), Casa, Amigos, S, Replay, Gag, Camp, Weather, Look, endMatch: w => endMatch(w), update, hud, frame, setLevel, crowdCount: () => Crowd.count(), get Prog() { return Prog; }, get Tour() { return Tour; }, get Net() { return Net; }, get Crowd() { return Crowd; }, get R() { return R; }, get W() { return W; }, get ball() { return ball; }, get me() { return me; }, get people() { return people; }, get cam() { return cam; }, get teams() { return teams; }, Net, command, draw: () => render(), startStory, skipIntro, startMatch, contextAction, dribble, lance, cross, celebrate, finishGoal, input };
 boot();
 </script>
 
