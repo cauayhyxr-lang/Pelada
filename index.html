@@ -116,11 +116,22 @@ button.main.on{transform:translateY(5px) scale(.94);box-shadow:0 1px 0 rgba(0,0,
 .sw.lock,.opt.lock{position:relative;opacity:.55;filter:saturate(.6)}.sw.lock::after,.opt.lock::after{content:"🔒";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px}
 #toast{position:absolute;left:50%;top:max(64px,calc(var(--it) + 54px));transform:translateX(-50%) translateY(-10px);z-index:75;background:#16192a;color:#fff;border:3px solid var(--chalk);border-radius:14px;padding:8px 16px;font:17px var(--display);opacity:0;transition:opacity .25s,transform .25s;max-width:92vw;text-align:center;pointer-events:none}
 #toast.on{opacity:1;transform:translateX(-50%)}#toast.ach{border-color:var(--sun);background:#2b2208}#toast.coin{border-color:#3be07a}#toast.warn{border-color:#ff6b57}
+#dailyList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+#cardGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:42vh;overflow:auto;padding:2px}
+.card3{position:relative;border:2px solid var(--rc);border-radius:10px;background:rgba(16,19,28,.55);padding:6px 3px;display:grid;justify-items:center;gap:1px;text-align:center;min-height:92px;cursor:pointer}
+.card3.off{opacity:.45;cursor:default;align-content:center}.card3 .q{font-size:28px}.card3 b{font-size:11px;line-height:1.1}.card3 small{font-size:10px;color:var(--rc)}.card3 span{font-size:10px}
+.card3 u{position:absolute;top:-7px;right:-4px;background:#3be07a;color:#06210f;border-radius:8px;font-size:9px;padding:0 5px;text-decoration:none}.card3 em{position:absolute;top:2px;left:2px;font-size:9px;background:#000a;border-radius:6px;padding:0 4px;font-style:normal}
+.card3 .face{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 50% 30%,var(--sk) 55%,transparent 56%),radial-gradient(circle at 50% 8%,var(--hr) 40%,transparent 41%),linear-gradient(var(--sh),var(--sh)) 50% 100%/60% 28% no-repeat;background-color:rgba(255,255,255,.1);border:1px solid #fff4}
+.card3 .face.crown::after{content:"👑";position:absolute;font-size:12px;margin:-14px 0 0 0}
+.card3.r3{box-shadow:0 0 10px #ffcb1f88}.card3.r2{box-shadow:0 0 8px #b25cff66}
+#packShow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;background:rgba(0,0,0,.55);border-radius:12px;padding:10px;margin:8px 0}#packShow .card3{width:28%;min-height:110px}#packShow p{flex-basis:100%;text-align:center;margin:0}
+.card3.flip{animation:flip .6s both}@keyframes flip{0%{transform:rotateY(90deg) scale(.6);opacity:0}100%{transform:none;opacity:1}}
 #achList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto}
 .ach{background:rgba(255,246,222,.08);border-radius:12px;padding:7px 10px;display:grid;gap:2px}.ach span{font-size:13px;opacity:.75}.ach.done b{color:var(--sun)}
 .ach i{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.14);position:relative;overflow:hidden}.ach i::after{content:"";position:absolute;inset:0;width:var(--p);background:var(--sun)}
 #recGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#recGrid div{background:rgba(255,246,222,.08);border-radius:10px;padding:6px;text-align:center;display:grid}#recGrid b{font:20px var(--display);color:var(--sun)}#recGrid span{font-size:12px;opacity:.75}
 #frCode{min-width:0;flex:1}#frAdd{flex:none;width:auto}
+#frRank{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.fr.me{outline:2px solid rgba(255,214,90,.55)}.fr .rk{min-width:2.1em;text-align:center}#frRankNote{font-size:12px;opacity:.65;margin:0}
 #frList,#frPend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .fr{display:flex;align-items:center;gap:8px;background:rgba(255,246,222,.08);border-radius:12px;padding:7px 10px}.fr b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fr em{font-size:12px;opacity:.7;font-style:normal}.fr.none{display:block;opacity:.75;font-size:14px}
 .fr .opt{padding:6px 12px;min-height:0;font-size:15px}.fr .opt:disabled{opacity:.45}.fr .x{background:none;border:0;color:inherit;font-size:22px;line-height:1;opacity:.6;padding:0 4px}
@@ -374,7 +385,7 @@ input[type=text]{font:600 22px var(--ui);color:var(--ink);background:var(--chalk
           </div>
         </div>
         <div class="col">
-          <div class="row"><button class="opt big" id="lookBtn">Meu boneco</button><button class="opt big" id="campBtn">Campeonato</button><button class="opt big" id="homeBtn">Minha casa</button><button class="opt big" id="achBtn">Conquistas <small id="coinChip" class="coin">🪙 0</small></button></div>
+          <div class="row"><button class="opt big" id="lookBtn">Meu boneco</button><button class="opt big" id="campBtn">Campeonato</button><button class="opt big" id="homeBtn">Minha casa</button><button class="opt big" id="achBtn">Missões e conquistas <small id="coinChip" class="coin">🪙 0</small></button><button class="opt big" id="cardsBtn">Cartas</button></div>
           <span class="lab">Gráficos (travou? use Leve)</span>
           <div class="row"><button class="opt" data-gfx="low" aria-pressed="true">Leve</button><button class="opt" data-gfx="med" aria-pressed="false">Médio</button><button class="opt" data-gfx="high" aria-pressed="false">Alto</button></div>
           <button class="primary" id="resumeBtn" hidden>Continuar partida</button>
@@ -408,6 +419,8 @@ input[type=text]{font:600 22px var(--ui);color:var(--ink);background:var(--chalk
         <div class="row"><button class="opt" data-weather="sol" aria-pressed="true">Sol</button><button class="opt" data-weather="chuva" aria-pressed="false">Chuva e lama</button><button class="opt" data-weather="natal" aria-pressed="false">Natal</button></div>
         <span class="lab" id="targetLab">Ganha quem fizer</span>
         <div class="row"><button class="opt" data-target="2" aria-pressed="false">2 gols</button><button class="opt" data-target="3" aria-pressed="true">3 gols</button><button class="opt" data-target="5" aria-pressed="false">5 gols</button><button class="opt" data-target="90" aria-pressed="false">90s</button><button class="opt" data-target="0" aria-pressed="false">∞ gols</button></div>
+        <span class="lab">Juiz</span>
+        <div class="row"><button class="opt" data-ref="1" aria-pressed="true">Faltas e cartões</button><button class="opt" data-ref="0" aria-pressed="false">Sem juiz</button></div>
         <span class="lab">Dificuldade</span>
         <div class="row"><button class="opt" data-diff="0" aria-pressed="false">Fácil</button><button class="opt" data-diff="1" aria-pressed="true">Normal</button><button class="opt" data-diff="2" aria-pressed="false">Difícil</button></div>
         <button class="primary" id="kick">Bola rolando</button>
@@ -507,10 +520,25 @@ input[type=text]{font:600 22px var(--ui);color:var(--ink);background:var(--chalk
       <div class="panel">
         <h2>Conquistas <small id="achCoins" class="coin">🪙 0</small></h2>
         <p>Ganhe moedas jogando e gaste em roupas e chuteiras no “Meu boneco”.</p>
+        <span class="lab">Missões de hoje</span>
+        <ul id="dailyList"></ul><p id="dailyInfo" style="margin:4px 0 8px;font-size:13px;opacity:.8"></p>
+        <span class="lab">Conquistas</span>
         <ul id="achList"></ul>
         <span class="lab">Recordes</span>
         <div id="recGrid"></div>
         <button class="ghost" id="achBack">Voltar</button>
+      </div>
+    </div>
+  </section>
+  <section class="screen" id="s-cards" hidden>
+    <div class="card">
+      <div class="panel">
+        <h2>Cartas de craques <small id="cardsCoins" class="coin">🪙 0</small></h2>
+        <p><span id="cardsCount"></span> · <span id="cardEq"></span></p>
+        <button class="primary" id="packBtn">Abrir pacotinho</button>
+        <div id="packShow" hidden></div>
+        <div id="cardGrid"></div>
+        <button class="ghost" id="cardsBack">Voltar</button>
       </div>
     </div>
   </section>
@@ -524,6 +552,10 @@ input[type=text]{font:600 22px var(--ui);color:var(--ink);background:var(--chalk
         <div class="row"><input type="text" id="frCode" maxlength="6" placeholder="CÓDIGO DO AMIGO" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código do amigo"><button class="opt" id="frAdd">Adicionar</button></div>
         <ul id="frPend"></ul>
         <ul id="frList"></ul>
+        <span class="lab">Ranking dos amigos</span>
+        <div class="row"><button class="opt" data-rk="w" aria-pressed="true">Vitórias</button><button class="opt" data-rk="g" aria-pressed="false">Gols</button></div>
+        <ol id="frRank"></ol>
+        <p class="note" id="frRankNote">O ranking só atualiza quando o amigo abre o jogo. Quem está offline mostra o último valor que vimos.</p>
         <p id="frMsg" role="status" hidden></p>
         <button class="primary" id="frRoom" hidden>Ir pra sala</button>
         <button class="ghost" id="frBack">Voltar</button>
@@ -2967,7 +2999,7 @@ const stat = (p, k) => { if (p.user && p.stats) p.stats[k]++; };
 const S = {
   state: 'title', t: 0, stateT: 0, paused: false, camMode: 0, mode: '2v2', target: 3, diff: 1, score: [0, 0], name: 'Dudu', shirt: '#f4c20d',
   parts: [], seq: [], map: 'rua', pen: null, rot: false, order: [], round: 0, points: {}, chooser: null, winners: null, level: 'low', slowT: 0, party: null, names: { ...NAMES },
-  weather: 'sol', look: null, camp: null, gag: null, gagSave: null, broken: [], carIn: 20, glassCd: 0
+  weather: 'sol', ref: 1, fz: 0, free: null, look: null, camp: null, gag: null, gagSave: null, broken: [], carIn: 20, glassCd: 0
 };
 let R, W, ball, people = {}, me, dog, goalChinelos = [], markers = [], ballRing, cam;
 
@@ -3023,14 +3055,14 @@ function initGame(renderer) {
   toTitle();
 }
 function place(p, x, z, yaw = 0, y) { p.x = x; p.z = z; p.yaw = yaw; p.vx = p.vz = 0; p.y = y ?? groundY(z); p.action = null; p.loop = null; p.goto = null; p.stun = 0; p.cd = 0; p.expect = 0; p.hold = 0; p.sitting = false; p.runc = false; p.meet = null; p.cd = p.tcd = p.dcd = p.grace = p.call = 0; p.ch.node.visible = true; p.ch.lean = p.ch.accel = p.ch.ready = p.ch.ball = p.ch.trap = 0; }
-function setState(s) { S.state = s; S.stateT = 0; S.seq = []; S.slowT = 0; document.body.dataset.state = s; }
+function setState(s) { if (s !== 'play') { S.fz = 0; S.free = null; } S.state = s; S.stateT = 0; S.seq = []; S.slowT = 0; document.body.dataset.state = s; }
 function later(t, fn) { S.seq.push({ t, fn }); }
 
 /* aparências: a minha (ou as da sala) e, no campeonato, as do time adversário */
 function dressUp() {
   const t = Net.looks ? Object.assign({}, Net.looks) : { me: S.look };
   if (S.camp) S.camp.foes.forEach((k, i) => t[k] = CAMP[S.camp.i].looks[i]);
-  applyLooks(t);
+  Cards.dress(t); applyLooks(t);
 }
 function resetScene() {
   Camp.leave(); Replay.clear(); S.broken = [];
@@ -3052,7 +3084,7 @@ function resetScene() {
 function applyNames() {
   for (const [k, mine] of [['me', S.name], ...Object.entries(S.names)]) {
     /* no online, cada pessoa da sala dá o próprio nome ao seu jogador */
-    const name = Camp.alias(k) || Net.names && Net.names[k] || mine;
+    const name = Cards.alias(k) || Camp.alias(k) || Net.names && Net.names[k] || mine;
     const p = people[k]; if (!p || p.name === name && p.ch.o.tag === name) continue;
     p.name = p.base.name = name; p.ch.setName(name);
   }
@@ -3180,11 +3212,11 @@ function setupMatch(lineup, order, shirt) {
   setMap(S.map); Weather.set(S.weather); people.ze.y = people.rita.y = Field.curb ? .14 : 0;
   Replay.clear(); Gag.reset(); S.broken = []; S.carIn = rnd(18, 30); S.glassCd = 0;
   for (const k of KEYS) people[k].ch.setMud(0);
-  applyNames(); dressUp();
+  S.cardLine = lineup; applyNames(); dressUp();
   setTeams(lineup);
   goalChinelos.forEach(n => n.visible = !!Field.curb); markers.forEach(m => m.visible = false);
   Crowd.reset(); Crowd.add(3);
-  Tempo.reset(); S.paid = false; S.score = [0, 0]; for (const k in people) people[k].stats = { goals: 0, dribbles: 0, nutmegs: 0, steals: 0 };
+  Tempo.reset(); Fouls.reset(); S.paid = false; S.score = [0, 0]; for (const k in people) people[k].stats = { goals: 0, dribbles: 0, nutmegs: 0, steals: 0 };
   $('teamB').style.setProperty('--c', rivalColor()); $('teamA').style.setProperty('--c', S.shirtA);
   ui.score(); ui.objective('');
 }
@@ -3197,8 +3229,9 @@ function kickoff(team) {
   if (S.mode === 'gk') team = 0;
   setState('count'); clearTags(); S.parts.length = 0; S.party = null; ui.hideParty(); Replay.clear(); Gag.reset();
   teams.forEach((t, i) => {
-    const dir = i ? -1 : 1, k = i === team;
-    t.forEach((p, j) => { const solo = t.length === 1; place(p, -dir * (k ? (j ? 2.8 : .75) : (j ? 5.5 : 3.2)), solo ? 0 : k ? (j ? 2.8 : 0) : (j ? 2.2 : -1.4), dir > 0 ? Math.PI / 2 : -Math.PI / 2); });
+    const dir = i ? -1 : 1, k = i === team, L = t.filter(p => !(p.off > 0));
+    t.filter(p => p.off > 0).forEach(p => Fouls.bench(p));
+    L.forEach((p, j) => { const solo = L.length === 1; place(p, -dir * (k ? (j ? 2.8 : .75) : (j ? 5.5 : 3.2)), solo ? 0 : k ? (j ? 2.8 : 0) : (j ? 2.2 : -1.4), dir > 0 ? Math.PI / 2 : -Math.PI / 2); });
   });
   bench.forEach((p, i) => place(p, -1.5 + i * 3, Field.rows.side[0][0], Math.PI, Field.curb ? .14 : 0));
   if (S.mode === 'gk' && teams[1][0]) Gk.place(teams[1][0]);
@@ -3208,7 +3241,7 @@ function kickoff(team) {
   later(.65, () => { ui.announce('2', '', .6); Sound.tone(660, .12, .15); });
   later(1.3, () => { ui.announce('1', '', .6); Sound.tone(660, .12, .15); });
   later(1.95, () => {
-    const t = teams[team][0];
+    const t = teams[team].find(p => !(p.off > 0)) || teams[team][0];
     ui.announce('VALENDO!', S.rot ? `${teams[0][0].name} contra dois` : Net.on ? `Saída de ${t.name}` : teams[team].includes(me) ? 'A saída é sua' : '', .9);
     Sound.whistle(1); setState('play'); ball.owner = t; t.cd = 0; t.grace = 1.1;
   });
@@ -3223,8 +3256,8 @@ function knock(o, kind, scale = 1) {
   if (push === null) { o.vx *= .55; o.vz *= .55; } else { o.vx = Math.sin(o.yaw) * push; o.vz = Math.cos(o.yaw) * push; }
   later(S.stateT + dur * .3, () => dust(o.x, o.z, 14));
 }
-const mates = p => teams[p.team].filter(q => q !== p);
-const foes = p => teams[1 - p.team];
+const mates = p => teams[p.team].filter(q => q !== p && !(q.off > 0));
+const foes = p => teams[1 - p.team].filter(q => !(q.off > 0));
 function segDist(ax, az, bx, bz, px, pz) { const dx = bx - ax, dz = bz - az, t = clamp(((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz || 1), 0, 1); return Math.hypot(ax + dx * t - px, az + dz * t - pz); }
 const laneClear = (p, x, z, w = .75) => !foes(p).some(o => o.stun <= 0 && segDist(p.x, p.z, x, z, o.x, o.z) < w);
 const busy = p => p.action || p.stun > 0;
@@ -3245,7 +3278,8 @@ function shoot(p, power, aimZ, input) {
   let dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz) || 1; dx /= d; dz /= d;
   if (input && input.m > .3 && input.x * dx + input.z * dz < -.1) { dx = input.x / input.m; dz = input.z / input.m; d = 8; }
   else if (p.x * dir > GX - .25) { dx = Math.sin(p.yaw); dz = Math.cos(p.yaw); }
-  const err = (p.user ? .028 : DIFF[S.diff].err) * (.5 + power) * clamp(d / 9, .4, 1.6), a = Math.atan2(dx, dz) + (Math.random() + Math.random() - 1) * err * 1.6;
+  power = Math.min(1, power * (p.shotK || 1));
+  const err = (p.user ? .028 : DIFF[S.diff].err * (p.aimK || 1)) * (.5 + power) * clamp(d / 9, .4, 1.6), a = Math.atan2(dx, dz) + (Math.random() + Math.random() - 1) * err * 1.6;
   p.yaw = Math.atan2(dx, dz);
   p.action = { name: 'kick', t: 0, dur: .52, power, at: .17, fire: () => {
     if (ball.owner !== p && Math.hypot(ball.x - p.x, ball.z - p.z) > 1.25) return;
@@ -3349,10 +3383,14 @@ function steer(p, tx, tz, speed, dt, accel = 9) {
   /* na lona demora pra arrancar, virar e parar */
   if (Field.slip && S.state === 'play') { accel *= .22; p.wantX = tx; p.wantZ = tz; }
   else if (Weather.rain && S.state === 'play') { accel *= .72; p.wantX = tx; p.wantZ = tz; }
+  speed *= p.spdK || 1;
   const l = Math.hypot(tx, tz); const vx = l > .001 ? tx / l * speed : 0, vz = l > .001 ? tz / l * speed : 0;
   p.vx = damp(p.vx, vx, accel, dt); p.vz = damp(p.vz, vz, accel, dt);
 }
-function moveTo(p, x, z, speed, dt) { const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); steer(p, dx, dz, d < .25 ? 0 : speed * clamp(d / 1.1, .35, 1), dt, 7); return d; }
+/* atrás do gol com rede: sai pelo lado em vez de empurrar a rede */
+function moveTo(p, x, z, speed, dt) {
+  if (Field.net && Math.abs(p.x) > GX && Math.abs(x) < Math.abs(p.x) - .4 && Math.abs(p.z) < PW + 1 && Math.abs(z) < PW + 1.4) { z = (p.z >= 0 ? 1 : -1) * (PW + 1.5); x = p.x; }
+  const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); steer(p, dx, dz, d < .25 ? 0 : speed * clamp(d / 1.1, .35, 1), dt, 7); return d; }
 
 function aiUpdate(p, dt) {
   const D = DIFF[S.diff], dir = dirOf(p), mine = helper(p.team);
@@ -3400,7 +3438,7 @@ function aiUpdate(p, dt) {
     return moveTo(p, clamp(o.x + dir * 4.2, -10.5, 10.2), clamp(o.z + side * 3.8 + Math.sin(S.t * .8 + p.ch.time) * .8, -5.5, 5.5), top * .85, dt);
   }
   const dist = q => Math.hypot(q.x - ball.x, q.z - ball.z) + (q.stun > 0 ? 8 : 0);
-  const chaser = teams[p.team].reduce((a, q) => dist(q) < dist(a) - (q.user ? 1.2 : 0) ? q : a, p);
+  const chaser = teams[p.team].filter(q => !(q.off > 0)).reduce((a, q) => dist(q) < dist(a) - (q.user ? 1.2 : 0) ? q : a, p);
   const own = -dir * GX;
   if (chaser === p || (chaser.user && dist(chaser) > 2.6)) {
     const d = dist(p), lead = clamp(d / 8, 0, .8);
@@ -3434,7 +3472,7 @@ function bodyAux(p, dt) {
 function updatePerson(p, dt) {
   p.cd -= dt; p.tcd -= dt; p.dcd -= dt; p.stun -= dt; p.expect -= dt; p.grace -= dt; p.call -= dt; if (p.meet) p.meet.t -= dt;
   const prevYaw = p.yaw, prevSpeed = Math.hypot(p.vx, p.vz);
-  const inMatch = p.team >= 0 && inGame();
+  const inMatch = p.team >= 0 && inGame() && !(p.off > 0);
   const a = p.action;
   if (a) {
     a.t += dt;
@@ -3453,11 +3491,12 @@ function updatePerson(p, dt) {
       p.vx = Math.sin(p.yaw) * v; p.vz = Math.cos(p.yaw) * v;
       if (a.slide && Math.random() < dt * 25 && u < .75) dust(p.x, p.z, 2);
       const hx = p.x + Math.sin(p.yaw) * (a.slide ? .75 : .6), hz = p.z + Math.cos(p.yaw) * (a.slide ? .75 : .6);
+      if (a.slide && !a.done && u > .1 && u < .7 && !(ball.owner && ball.owner.team !== p.team && Math.hypot(ball.x - hx, ball.z - hz) < .85)) Fouls.trip(p, a, hx, hz);
       if (!a.done && u > .12 && u < (a.slide ? .75 : .6) && ball.y < .6 && Math.hypot(ball.x - hx, ball.z - hz) < (a.slide ? .8 : .66)) {
         a.done = true; const o = ball.owner;
-        const prot = o && o.action && o.action.dribble && o.action.fooled.includes(p);
+        const prot = o && o.action && o.action.dribble && o.action.fooled.includes(p), fouled = o && Fouls.tackleFoul(p, o, a);
         const ch = !o ? 1 : prot ? 0 : o.action && o.action.dribble ? .45 : p.user ? (o.user ? .65 : .82) : o.user ? [.45, .6, .75][S.diff] : .6;
-        if (Math.random() < ch) {
+        if (!fouled && Math.random() < ch) {
           if (o) { o.cd = .9; if (o.action && o.action.dribble) o.action = null; if (a.slide) knock(o, pick(TACKLE_FALLS), o.user ? .65 : .85); else o.action = null; }
           if (a.slide) { release(p, Math.sin(p.yaw) * 7.5, .8, Math.cos(p.yaw) * 7.5); p.cd = .55; } else giveBall(p);
           Sound.kick(.2); if (o && p.user) { tag(p, 'Roubou!'); stat(p, 'steals'); }
@@ -3481,7 +3520,8 @@ function updatePerson(p, dt) {
     const g = p.goto;
     if (g.delay > 0) { g.delay -= dt; steer(p, 0, 0, 0, dt); }
     else if (moveTo(p, g.x, g.z, g.speed, dt) < .32) { p.goto = null; p.vx = p.vz = 0; g.done && g.done(); }
-  } else if (p.user && !p.bot && (S.state === 'house' || S.state === 'street' || S.state === 'play')) {
+  } else if ((p.off > 0 && p.team >= 0 && inGame()) || (S.fz > 0 && S.state === 'play' && p.team >= 0)) { steer(p, 0, 0, 0, dt); }
+  else if (p.user && !p.bot && (S.state === 'house' || S.state === 'street' || S.state === 'play')) {
     userUpdate(p, dt);
   } else if (inMatch && S.state === 'play') { if (Gk.isK(p)) Gk.ai(p, dt); else aiUpdate(p, dt); }
   else steer(p, 0, 0, 0, dt);
@@ -3576,7 +3616,7 @@ function collideStory(p, ox, oz) {
   if (p.z > -7.75 && !(Math.abs(p.x) < .7 && p.z < -7.3)) { p.x = clamp(p.x, -XMAX, XMAX); p.z = clamp(p.z, -ZMAX, ZMAX); }
 }
 function separate() {
-  const L = S.state === 'play' || S.state === 'goal' ? [...teams[0], ...teams[1]] : KEYS.map(k => people[k]);
+  const L = S.state === 'play' || S.state === 'goal' ? [...teams[0], ...teams[1]].filter(p => !(p.off > 0)) : KEYS.map(k => people[k]);
   for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
     const a = L[i], b = L[j]; if (a.sitting || b.sitting) continue;
     if ((a.action && a.action.dribble && (a.action.fooled.includes(b) || a.action.judged)) || (b.action && b.action.dribble && (b.action.fooled.includes(a) || b.action.judged))) continue;
@@ -3652,7 +3692,7 @@ function touches() {
   let best = null, bd = 99;
   for (const t of teams) for (const p of t) {
     const dx = ball.x - p.x, dz = ball.z - p.z, d = Math.hypot(dx, dz);
-    if (p.cd > 0 || ball.y > 1.75) continue;
+    if (p.cd > 0 || ball.y > 1.75 || p.off > 0) continue;
     if (p.stun > 0) continue;
     const sliding = p.action && p.action.name === 'carrinho';
     const rel = Math.hypot(ball.vx - p.vx, ball.vz - p.vz), reach = p.expect > 0 || p.user ? .74 : .62;
@@ -3722,7 +3762,7 @@ function goal(team) {
 }
 /* win < 0 = empate (só acontece nos gols sem fim) */
 function endMatch(win) {
-  setState('end'); Sound.whistle(3); Sound.cheer(1.3); ui.hideParty(); S.spot.visible = false;
+  Fouls.reset(); setState('end'); Sound.whistle(3); Sound.cheer(1.3); ui.hideParty(); S.spot.visible = false;
   if (S.rot) { const top = Math.max(1, ...S.order.map(k => S.points[k])); S.winners = S.order.filter(k => S.points[k] >= (S.target || top)); }
   else S.winners = win < 0 ? [] : teams[win].map(p => p.id);
   S.winner = win < 0 ? 0 : win;
@@ -3827,6 +3867,7 @@ function update(dt) {
   if (S.state === 'pen') updatePen(dt);
   if (S.state === 'play') streetEvents(dt);
   if (S.state === 'play' && Tempo.on() && !Net.guest) Tempo.tick(dt);
+  if (!Net.guest) Fouls.tick(dt);
   if (Tempo.R && !Net.guest) Tempo.restTick(dt);
   Tempo.hud(); if (Gk.on() && !Net.guest) Gk.update(dt);
   if (S.state === 'look') Look.tick(dt);
@@ -3849,7 +3890,7 @@ function update(dt) {
     separate();
     if (S.state === 'vidro') glassUpdate();
     else if (S.state === 'car') carBall(dt);
-    else if (!(S.state === 'pen' && S.pen.phase === 'flight')) updateBall(dt);
+    else if (!(S.state === 'pen' && S.pen.phase === 'flight') && !(S.fz > 0)) updateBall(dt);
     Replay.record(dt);
   }
   updateParts(dt);
@@ -4993,16 +5034,17 @@ const ACH = [
   { id: 'torneio', name: 'Rei do torneio', desc: 'Ganhe um torneio com amigos', k: 'torneio', n: 1, c: 150 }
 ];
 const Prog = {
-  d: { coins: 0, st: {}, ach: {}, own: {}, best: { goals: 0 } }, q: [], busy: false, ask: null,
+  d: { coins: 0, st: {}, ach: {}, own: {}, best: { goals: 0 }, dm: null, cards: {}, eq: 0, rk: {} }, q: [], busy: false, ask: null,
   load() {
     let d = null; try { d = JSON.parse(load('pelada-prog')); } catch (e) {}
-    if (d && typeof d === 'object') this.d = { coins: Math.max(0, d.coins | 0), st: d.st || {}, ach: d.ach || {}, own: d.own || {}, best: d.best || { goals: 0 } };
+    if (d && typeof d === 'object') this.d = { coins: Math.max(0, d.coins | 0), st: d.st || {}, ach: d.ach || {}, own: d.own || {}, best: d.best || { goals: 0 }, dm: d.dm || null, cards: d.cards || {}, eq: d.eq | 0, rk: d.rk || {} };
   },
   save() { store('pelada-prog', JSON.stringify(this.d)); },
   get(k) { return k === 'items' ? Object.keys(this.d.own).length : k === 'tipos' ? Object.keys(LANCE_STAT).filter(x => this.d.st['g_' + x] > 0).length : (this.d.st[k] || 0); },
   add(k, n = 1) { if (Net.guest && k === 'goals') return; this.d.st[k] = (this.d.st[k] || 0) + n; this.check(); this.save(); this.draw(); },
   coins(n, why) { this.d.coins += n; this.save(); this.draw(); if (why) this.toast(`+${n} moedas · ${why}`, 'coin'); },
   check() {
+    if (typeof Daily !== 'undefined' && !this.inDaily) { this.inDaily = 1; try { Daily.check(); } finally { this.inDaily = 0; } }
     for (const a of ACH) if (!this.d.ach[a.id] && this.get(a.k) >= a.n) { this.d.ach[a.id] = 1; this.d.coins += a.c; this.toast(`Conquista: ${a.name}! +${a.c} moedas`, 'ach'); Sound.cheer && Sound.cheer(.4); }
   },
   /* gol do jogador deste aparelho */
@@ -5039,7 +5081,7 @@ const Prog = {
     for (const id of ['coinChip', 'lookCoins', 'achCoins']) { const e = $(id); if (e) e.textContent = `🪙 ${this.d.coins}`; }
   },
   open() {
-    ui.screen('conq'); this.draw();
+    ui.screen('conq'); this.draw(); Daily.draw();
     const ul = $('achList'); ul.textContent = '';
     for (const a of ACH) {
       const done = !!this.d.ach[a.id], v = Math.min(a.n, this.get(a.k)), li = document.createElement('li'); li.className = 'ach' + (done ? ' done' : '');
@@ -5062,6 +5104,276 @@ const Prog = {
       e.stopImmediatePropagation(); e.preventDefault();
       if (this.tryBuy(el)) setTimeout(() => el.click(), 0);
     }, true);
+  }
+};
+/* ===== Cartas de craques: abra pacotinhos, junte o álbum e ponha um craque no seu time ===== */
+const RARITY = [['Comum', '#9aa4b2'], ['Rara', '#3b9bff'], ['Épica', '#b25cff'], ['Lendária', '#ffcb1f']];
+const CARD_DEFS = [
+  ['Tico', 0], ['Naninho', 0], ['Zeca Pipa', 0], ['Gordinho', 0], ['Cabeção', 0], ['Nenê do Beco', 0], ['Pé de Pano', 0], ['Juca Chinelo', 0], ['Mimi', 0], ['Tuco', 0], ['Quinzinho', 0], ['Bola Murcha', 0],
+  ['Craque da Esquina', 1], ['Neguinho Bola Cheia', 1], ['Dona Marta', 1], ['Pelezinho', 1], ['Rainha da Várzea', 1], ['Zagueiro Mala', 1], ['Sombra', 1],
+  ['Fenômeno do Bairro', 2], ['Mago da Quadra', 2], ['Trovão da Rua', 2],
+  ['Rei da Pelada', 3], ['Chinelo de Ouro', 3]
+];
+const CARD_GIRLS = ['Mimi', 'Dona Marta', 'Rainha da Várzea'];
+const CARDS = CARD_DEFS.map(([name, r], i) => {
+  const sum = [6, 9, 12, 15][r], h = (i * 7 + 3) % 3, st = [Math.min(5, Math.max(1, Math.floor(sum / 3))), 0, 0];
+  st[1] = Math.min(5, Math.max(1, Math.floor(sum / 3) + (h === 1 ? 1 : 0) - (h === 2 ? 1 : 0))); st[2] = Math.min(5, Math.max(1, sum - st[0] - st[1]));
+  const girl = CARD_GIRLS.includes(name), look = [i % 6, (i * 3) % 8, (i * 5) % 12, (i * 7) % 10, r === 3 ? 15 : (i * 3) % 10, r === 3 ? 6 : r === 2 ? 2 : 0, girl ? 1 : 0, (i * 7) % 98 + 1, i % 10];
+  return { id: i, name, r, st, look };
+});
+const PACK_PRICE = 80;
+const Cards = {
+  mate: null, open: false,
+  has(i) { return (Prog.d.cards[i] || 0) > 0; },
+  count() { return CARDS.filter(c => this.has(c.id)).length; },
+  /* sorteio: 68% comum, 24% rara, 7% épica, 1% lendária */
+  roll() { const x = Math.random(); const r = x < .01 ? 3 : x < .08 ? 2 : x < .32 ? 1 : 0; const pool = CARDS.filter(c => c.r === r); return pick(pool); },
+  buyPack() {
+    if (Prog.d.coins < PACK_PRICE) { Prog.toast(`Faltam ${PACK_PRICE - Prog.d.coins} moedas. Jogue pra ganhar mais!`, 'warn'); return; }
+    Prog.d.coins -= PACK_PRICE; const got = [], refund = 15; let back = 0;
+    for (let i = 0; i < 3; i++) { const c = this.roll(), dup = this.has(c.id); Prog.d.cards[c.id] = (Prog.d.cards[c.id] || 0) + 1; if (dup) back += refund; got.push({ c, dup }); }
+    Prog.d.coins += back; Prog.add('packs'); Prog.save(); Prog.draw(); this.reveal(got, back); this.draw();
+  },
+  reveal(got, back) {
+    const box = $('packShow'); box.textContent = ''; box.hidden = false; Sound.pop();
+    got.forEach(({ c, dup }, i) => {
+      const el = this.el(c, true); el.classList.add('flip'); el.style.animationDelay = i * .45 + 's';
+      if (dup) { const t = document.createElement('em'); t.textContent = 'repetida'; el.appendChild(t); }
+      box.appendChild(el); setTimeout(() => { Sound.pop(); if (c.r >= 2 && Sound.cheer) Sound.cheer(.4); }, 300 + i * 450);
+    });
+    if (back) { const p = document.createElement('p'); p.textContent = `Repetidas valem +${back} moedas`; box.appendChild(p); }
+    const ok = document.createElement('button'); ok.className = 'opt'; ok.textContent = 'Beleza'; ok.addEventListener('click', () => { box.hidden = true; Sound.pop(); }); box.appendChild(ok);
+  },
+  el(c, own) {
+    const d = document.createElement('div'); d.className = 'card3 r' + c.r + (own ? '' : ' off'); d.style.setProperty('--rc', RARITY[c.r][1]);
+    if (!own) { d.innerHTML = '<b class="q">?</b>'; return d; }
+    const L = LOOK, f = document.createElement('i'); f.className = 'face'; f.style.setProperty('--sk', L.skin[c.look[0]]); f.style.setProperty('--hr', L.hair[c.look[2]]); f.style.setProperty('--sh', L.shorts[c.look[3]]); if (c.look[5] === 6) f.classList.add('crown'); d.appendChild(f);
+    const n = document.createElement('b'); n.textContent = c.name; const r = document.createElement('small'); r.textContent = RARITY[c.r][0];
+    const s = document.createElement('span'); s.textContent = `⚽${c.st[0]} 🎯${c.st[1]} 💨${c.st[2]}`; d.append(n, r, s);
+    if (Prog.d.eq === c.id + 1) { const q = document.createElement('u'); q.textContent = 'No time'; d.appendChild(q); }
+    return d;
+  },
+  draw() {
+    $('cardsCoins').textContent = `🪙 ${Prog.d.coins}`; $('cardsCount').textContent = `${this.count()}/${CARDS.length} cartas`;
+    const g = $('cardGrid'); g.textContent = '';
+    for (const c of CARDS) { const own = this.has(c.id), el = this.el(c, own); if (own) el.addEventListener('click', () => this.pickCard(c)); g.appendChild(el); }
+    const e = Prog.d.eq ? CARDS[Prog.d.eq - 1] : null; $('cardEq').textContent = e ? `No seu time: ${e.name} (${RARITY[e.r][0]})` : 'Ninguém no time. Toque numa carta pra escalar.';
+  },
+  pickCard(c) {
+    Prog.d.eq = Prog.d.eq === c.id + 1 ? 0 : c.id + 1; Prog.save(); Sound.pop(); this.draw();
+    Prog.toast(Prog.d.eq ? `${c.name} entrou no seu time!` : `${c.name} saiu do time`, 'coin');
+  },
+  /* o craque ocupa o lugar do parceiro robô (só nas partidas sozinho) */
+  dress(t) {
+    for (const k of KEYS) { const p = people[k]; p.spdK = p.shotK = p.aimK = 1; }
+    this.mate = null;
+    const c = Prog.d.eq ? CARDS[Prog.d.eq - 1] : null; const L = S.cardLine, ti = L ? L.findIndex(a => a.includes('me')) : -1;
+    if (!c || Net.on || ti < 0) return;
+    const mk = (L[ti] || []).find(k => k !== 'me' && people[k] && !people[k].user); if (!mk) return;
+    this.mate = mk; t[mk] = c.look; const p = people[mk];
+    p.spdK = 1 + (c.st[2] - 3) * .025; p.shotK = 1 + (c.st[0] - 3) * .05; p.aimK = 1 - (c.st[1] - 3) * .08;
+  },
+  alias(k) { return this.mate === k && Prog.d.eq ? CARDS[Prog.d.eq - 1].name : null; },
+  bind() {
+    $('cardsBtn').addEventListener('click', () => { Sound.init(); Sound.pop(); ui.screen('cards'); this.draw(); });
+    $('cardsBack').addEventListener('click', () => { Sound.pop(); ui.screen('title'); });
+    $('packBtn').addEventListener('click', () => { Sound.init(); this.buyPack(); });
+    $('packBtn').textContent = `Abrir pacotinho · ${PACK_PRICE} 🪙`;
+  }
+};
+/* ===== Juiz: faltas, cartões amarelo/vermelho e cobrança de falta ===== */
+const OFFT = 25;
+const Fouls = {
+  /* juiz ligado? (só offline ou dono da sala; goleiro, pênalti e rodízio não têm falta) */
+  can() { return S.ref !== 0 && !Net.guest && !S.pen && !S.rot && !['pen', 'gk', 'casa', 'rod'].includes(S.mode) && !!teams[0] && !!teams[1]; },
+  on() { return this.can() && S.state === 'play' && !(S.fz > 0); },
+  reset() { S.fz = 0; S.free = null; for (const k in people) { const p = people[k]; p.fouls = p.yel = p.off = 0; } },
+  clear() { S.fz = 0; S.free = null; for (const k in people) people[k].off = 0; },
+  live(t) { return teams[t].filter(p => !(p.off > 0)); },
+  /* bote ou carrinho que pegou o jogador com a bola */
+  tackleFoul(t, v, a) {
+    if (!this.on() || t.team === v.team || t.team < 0 || v.team < 0 || v.off > 0) return false;
+    const back = Math.sin(t.yaw) * Math.sin(v.yaw) + Math.cos(t.yaw) * Math.cos(v.yaw), behind = back > .35;
+    let p = a.slide ? .13 : .04; if (behind) p += a.slide ? .24 : .08; if (Weather.rain || Field.slip) p += .06;
+    if (Math.random() >= p) return false;
+    this.call(t, v, a.slide && behind ? 1 : 0); return true;
+  },
+  /* carrinho que leva o adversário sem bola */
+  trip(t, a, hx, hz) {
+    if (!this.on() || a.done) return;
+    for (const q of foes(t)) {
+      if (q.off > 0 || q.stun > 0 || (q.action && q.action.falling) || ball.owner === q || Math.hypot(q.x - hx, q.z - hz) > .62) continue;
+      a.done = true; if (Math.random() < .8) this.call(t, q, 1); return;
+    }
+  },
+  call(t, v, sev) {
+    const dir = dirOf(v), team = v.team;
+    const fx = clamp(v.x, -(GX - 1.7), GX - 1.7), fz = clamp(v.z, -(zMax() - .8), zMax() - .8);
+    S.fz = 1.6; S.free = { team, x: fx, z: fz, taker: v, t: 0, on: false };
+    t.fouls = (t.fouls || 0) + 1; t.cd = Math.max(t.cd, 1);
+    ball.owner = null; ball.script = false; ball.vx = ball.vy = ball.vz = 0; ball.shot = ball.curve = null; ball.wall = false;
+    if (!(v.action && v.action.falling)) knock(v, pick(['tombo', 'rola', 'voa']), v.user ? .6 : .85);
+    Tempo.more(3); Sound.whistle(2); Sound.ooh && Sound.ooh();
+    ui.announce('FALTA!', `${t.name} em ${v.name}`, 1.3, 'small');
+    /* cartão */
+    let card = 0;
+    const can2 = this.live(t.team).length > 1;
+    if (sev && can2 && Math.random() < .09) card = 3;
+    else if (Math.random() < (sev ? .65 : t.fouls % 3 === 0 ? .6 : .06)) card = 1;
+    if (card === 1) { t.yel = (t.yel || 0) + 1; if (t.yel >= 2) card = 2; }
+    if (card >= 2 && !can2) card = 1;
+    if (card) later(S.stateT + .9, () => this.show(t, card));
+  },
+  show(t, card) {
+    if (card === 1) { ui.announce('CARTÃO AMARELO', t.name, 1.4, 'small'); tag(t, '🟨 Amarelo', 'warn'); Sound.whistle(1); return; }
+    const second = card === 2;
+    ui.announce('CARTÃO VERMELHO!', `${t.name} expulso${second ? ' (2º amarelo)' : ''}`, 2, 'small'); tag(t, '🟥 Expulso!', 'warn'); Sound.whistle(1); cheerCrowd(.8);
+    t.off = OFFT; t.fouls = 0; t.yel = 0;
+    const bx = (t.team ? 1 : -1) * 9.4, bz = Field.rows.side[0][0] + .35;
+    t.goto = { x: bx, z: bz, speed: 5.4, done: () => { t.yaw = Math.PI; t.loop = 'sad'; } };
+    if (t === me) ui.tip(`Você foi expulso! Volta em ${OFFT}s`, 6);
+    if (t.team === me.team && t !== me) say(pick(mates(t).filter(q => !q.off)) || t, pick(['Eita, ficamos sem um!', 'Agora é na raça!']), false, 2);
+  },
+  bench(p) {
+    place(p, (p.team ? 1 : -1) * 9.4, Field.rows.side[0][0] + .35, Math.PI); p.loop = 'sad';
+  },
+  /* terminou a parada: quem sofreu a falta cobra de onde está (sem teletransporte); a bola vai pro pé dele */
+  release() {
+    const fk = S.free; S.fz = 0; if (!fk) return;
+    let tk = fk.taker; if (tk.off > 0) tk = this.live(fk.team)[0]; if (!tk) { S.free = null; return; }
+    const dir = fk.team ? -1 : 1;
+    tk.action = null; tk.stun = 0; tk.goto = null; tk.vx = tk.vz = 0; tk.yaw = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+    fk.x = clamp(tk.x + dir * .46, -14, 14); fk.z = clamp(tk.z, -wallZ() + .2, wallZ() - .2);
+    ball.x = fk.x; ball.z = fk.z; ball.y = groundY(fk.z) + BR; ball.vx = ball.vy = ball.vz = 0;
+    giveBall(tk); tk.grace = 1.25; tk.think = .6;
+    fk.taker = tk; fk.on = true; fk.t = 0;
+    /* os adversários saem correndo pra 3 metros da bola */
+    for (const q of teams[1 - fk.team]) {
+      if (q.off > 0) continue;
+      let dx = q.x - fk.x, dz = q.z - fk.z, d = Math.hypot(dx, dz); if (d >= 3) continue;
+      if (d < .05) { dx = fk.team ? 1 : -1; dz = 0; d = 1; }
+      let tx = fk.x + dx / d * 3.4, tz = fk.z + dz / d * 3.4;
+      if (Math.abs(tx) > XMAX || Math.abs(tz) > zMax() - .2) { tx = fk.x - dx / d * 3.4; tz = fk.z - dz / d * 3.4; }
+      q.goto = { x: clamp(tx, -XMAX, XMAX), z: clamp(tz, -zMax() + .2, zMax() - .2), speed: 6.5 }; q.cd = Math.max(q.cd, 1);
+    }
+    ui.announce('COBRANÇA', tk.name, .8, 'small'); Sound.whistle(1);
+  },
+  /* durante a cobrança ninguém chega perto da bola: empurra devagar, sem pulo */
+  push(fk, dt) {
+    for (const q of teams[1 - fk.team]) {
+      if (q.off > 0 || q.goto) continue;
+      const dx = q.x - fk.x, dz = q.z - fk.z, d = Math.hypot(dx, dz); q.cd = Math.max(q.cd, .2);
+      if (d >= 2.6) continue;
+      const nx = d > .05 ? dx / d : (fk.team ? 1 : -1), nz = d > .05 ? dz / d : 0, st = Math.min(2.7 - d, 6 * dt);
+      q.x = clamp(q.x + nx * st, -XMAX, XMAX); q.z = clamp(q.z + nz * st, -zMax(), zMax());
+    }
+  },
+  tick(dt) {
+    if (!this.can()) { if (S.fz || S.free) { S.fz = 0; S.free = null; } return; }
+    if (S.state !== 'play') return;
+    if (S.fz > 0) { S.fz -= dt; if (S.fz <= 0) this.release(); return; }
+    const fk = S.free;
+    if (fk && fk.on) {
+      fk.t += dt;
+      if (ball.owner !== fk.taker || fk.t > 5) S.free = null;
+      else this.push(fk, dt);
+    }
+    for (const k of KEYS) {
+      const p = people[k]; if (!(p.off > 0)) continue;
+      if ((p.off -= dt) <= 0) {
+        p.off = 0; p.loop = null; p.yaw = Math.PI;
+        const z = clamp(p.z, -(zMax() - .3), zMax() - .3); p.goto = { x: clamp(p.x, -9, 9), z: z * .8, speed: 5, done: () => { p.grace = .5; } };
+        tag(p, 'Voltou!'); ui.announce('VOLTOU AO JOGO', p.name, 1, 'small');
+        if (p === me) ui.objective('');
+      }
+    }
+  }
+};
+/* ===== Missões do dia: 3 por dia, com moedas e sequência ===== */
+const MISSOES = [
+  { k: 'goals', t: n => `Faça ${n} gols`, n: [2, 4, 7], c: [15, 25, 40] },
+  { k: 'wins', t: n => `Ganhe ${n} partida${n > 1 ? 's' : ''}`, n: [1, 2, 3], c: [25, 40, 60] },
+  { k: 'matches', t: n => `Jogue ${n} partidas`, n: [2, 3, 5], c: [15, 25, 40] },
+  { k: 'dribbles', t: n => `Faça ${n} dribles`, n: [5, 12, 25], c: [15, 25, 40] },
+  { k: 'saves', t: n => `Defenda ${n} chutes no modo Goleiro`, n: [3, 6, 10], c: [20, 35, 50] },
+  { k: 'drinks', t: n => `Beba ${n} copo${n > 1 ? 's' : ''} d'água em casa`, n: [1, 2, 3], c: [10, 20, 30] },
+  { k: 'g_heel', t: () => 'Faça um gol de calcanhar', n: [1, 1, 1], c: [35, 35, 35] },
+  { k: 'g_chip', t: () => 'Faça um gol de cavadinha', n: [1, 1, 1], c: [35, 35, 35] },
+  { k: 'g_curve', t: () => 'Faça um gol de trivela', n: [1, 1, 1], c: [35, 35, 35] },
+  { k: 'g_header', t: () => 'Faça um gol de cabeça', n: [1, 1, 1], c: [30, 30, 30] },
+  { k: 'g_volley', t: () => 'Faça um gol de voleio', n: [1, 1, 1], c: [40, 40, 40] },
+  { k: 'online', t: n => n > 1 ? `Jogue ${n} partidas online` : 'Jogue 1 partida online', n: [1, 1, 2], c: [30, 30, 45] },
+  { k: 'naps', t: () => 'Tire um cochilo na cama', n: [1, 1, 1], c: [10, 10, 10] }
+];
+const Daily = {
+  today() { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); },
+  dayNum() { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); },
+  /* sorteia as 3 do dia: o mesmo dia dá as mesmas missões */
+  roll() {
+    const P = Prog.d, t = this.today(), dn = this.dayNum();
+    if (P.dm && P.dm.date === t) return;
+    let streak = P.dm && P.dm.streak || 0; const prevOk = P.dm && P.dm.bonus && P.dm.dn === dn - 1;
+    if (!prevOk) streak = 0;
+    let s = t * 2654435761 % 4294967296; const rnd = () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296;
+    const idx = []; while (idx.length < 3) { const i = Math.floor(rnd() * MISSOES.length); if (!idx.includes(i)) idx.push(i); }
+    P.dm = { date: t, dn, streak, bonus: 0, list: idx.map((i, q) => ({ i, l: q, b: Prog.get(MISSOES[i].k), done: 0 })) };
+    Prog.save();
+  },
+  have(m) { return Math.max(0, Prog.get(MISSOES[m.i].k) - m.b); },
+  check() {
+    this.roll(); const P = Prog.d.dm; let all = true;
+    for (const m of P.list) {
+      const M = MISSOES[m.i], need = M.n[m.l];
+      if (!m.done && this.have(m) >= need) { m.done = 1; Prog.d.coins += M.c[m.l]; Prog.toast(`Missão cumprida! +${M.c[m.l]} moedas`, 'ach'); Sound.cheer && Sound.cheer(.4); }
+      if (!m.done) all = false;
+    }
+    if (all && !P.bonus) { P.bonus = 1; P.streak++; const b = 40 + 10 * Math.min(P.streak, 5); Prog.d.coins += b; Prog.toast(`Todas as missões! +${b} moedas · ${P.streak} dia${P.streak > 1 ? 's' : ''} seguido${P.streak > 1 ? 's' : ''}`, 'ach'); }
+  },
+  draw() {
+    this.roll(); const ul = $('dailyList'), P = Prog.d.dm; if (!ul) return; ul.textContent = '';
+    for (const m of P.list) {
+      const M = MISSOES[m.i], need = M.n[m.l], v = Math.min(need, this.have(m)), li = document.createElement('li'); li.className = 'ach' + (m.done ? ' done' : '');
+      const b = document.createElement('b'); b.textContent = (m.done ? '✅ ' : '🎯 ') + M.t(need);
+      const s = document.createElement('span'); s.textContent = `${m.done ? 'cumprida' : v + '/' + need} · ${M.c[m.l]} 🪙`;
+      const bar = document.createElement('i'); bar.style.setProperty('--p', Math.round(v / need * 100) + '%'); li.append(b, s, bar); ul.appendChild(li);
+    }
+    $('dailyInfo').textContent = P.bonus ? `Tudo cumprido hoje! Sequência: ${P.streak} dia${P.streak > 1 ? 's' : ''}` : `Cumpra as 3 e ganhe bônus · sequência: ${P.streak} dia${P.streak === 1 ? '' : 's'}`;
+  }
+};
+/* ===== Ranking entre amigos =====
+   Sem servidor: quando dois amigos se encontram (tela de Amigos aberta, os dois com o jogo aberto),
+   trocam vitórias, gols e partidas. O último valor visto de cada amigo fica guardado neste aparelho. */
+const Rank = {
+  by: 'w',
+  mine() { const s = Prog.d.st; return [s.wins | 0, s.goals | 0, s.matches | 0]; },
+  clean(a) { if (!Array.isArray(a) || a.length < 3 || !a.slice(0, 3).every(v => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 99999)) return null; return a.slice(0, 3).map(Math.floor); },
+  keep(code, a) { const c = this.clean(a); if (!c) return; Prog.d.rk[code] = { s: c, t: Date.now() }; Prog.save(); },
+  forget(code) { delete Prog.d.rk[code]; Prog.save(); },
+  ago(t) {
+    const m = Math.floor((Date.now() - t) / 60000);
+    return m < 2 ? 'agora' : m < 60 ? `há ${m} min` : m < 1440 ? `há ${Math.floor(m / 60)} h` : `há ${Math.floor(m / 1440)} d`;
+  },
+  rows() {
+    const i = this.by === 'g' ? 1 : 0, L = [{ name: S.name, me: true, on: true, s: this.mine() }];
+    for (const f of Amigos.list) { const r = Prog.d.rk[f.code]; L.push({ name: f.name, code: f.code, on: !!Amigos.status[f.code], s: r ? this.clean(r.s) : null, t: r && r.t }); }
+    return L.sort((a, b) => (b.s ? 1 : 0) - (a.s ? 1 : 0) || (b.s ? b.s[i] - a.s[i] || b.s[1 - i] - a.s[1 - i] || a.s[2] - b.s[2] : 0));
+  },
+  draw() {
+    const ol = $('frRank'); if (!ol) return; ol.textContent = '';
+    const L = this.rows(); let pos = 0;
+    for (const r of L) {
+      const li = document.createElement('li'); li.className = 'fr' + (r.me ? ' me' : '');
+      const medal = r.s ? ['🥇', '🥈', '🥉'][pos++] || `${pos}º` : '·';
+      const k = document.createElement('span'); k.className = 'rk'; k.textContent = medal;
+      const b = document.createElement('b'); b.textContent = r.me ? `${r.name} (você)` : r.name;
+      const em = document.createElement('em');
+      em.textContent = r.s ? `${r.s[0]} vit. · ${r.s[1]} gols · ${r.s[2]} jogos${r.me || r.on ? '' : ' · ' + this.ago(r.t)}` : 'sem dados ainda';
+      li.append(k, b, em); ol.appendChild(li);
+    }
+    for (const b of document.querySelectorAll('[data-rk]')) b.setAttribute('aria-pressed', String(b.dataset.rk === this.by));
+  },
+  bind() {
+    for (const b of document.querySelectorAll('[data-rk]')) b.addEventListener('click', () => { Sound.pop(); this.by = b.dataset.rk; this.draw(); });
   }
 };
 /* ===== Replay do gol em câmera lenta =====
@@ -5417,7 +5729,7 @@ const Tempo = {
   },
   /* ---------- intervalo ---------- */
   startRest() {
-    setState('half'); Sound.whistle(3); ui.hideParty();
+    Fouls.clear(); setState('half'); Sound.whistle(3); ui.hideParty();
     ui.announce('FIM DO 1º TEMPO', 'Todo mundo pra casa beber água!', 2);
     this.R = {
       lineup: S.lineup, score: S.score.slice(), shirt: S.shirtA, left: RESTT,
@@ -5674,9 +5986,9 @@ const Amigos = {
     const code = String(d.code || '').toUpperCase(); if (!/^[A-Z0-9]{6}$/.test(code) || code === this.me) return;
     const name = cleanName(d.name), f = this.list.find(x => x.code === code), say = o => { try { c.send(o); } catch (e) {} };
     if (d.t === 'who') {
-      if (f) { if (!f.custom && f.name !== name) { f.name = name; this.save(); } }
+      if (f) { if (!f.custom && f.name !== name) { f.name = name; this.save(); } Rank.keep(code, d.s); }
       else if (!this.pend.some(x => x.code === code) && this.pend.length < 6) this.pend.push({ code, name });
-      say({ t: 'me', code: this.me, name: S.name }); this.draw();
+      say({ t: 'me', code: this.me, name: S.name, s: Rank.mine() }); this.draw();
     } else if (d.t === 'inv') {
       const room = String(d.room || '').toUpperCase(); if (!f || !/^[A-Z0-9]{5}$/.test(room)) return;
       say({ t: 'ok', code: this.me, name: S.name }); this.bar(f, room);
@@ -5703,8 +6015,8 @@ const Amigos = {
   close() { clearInterval(this.poll); if (Net.on) Net.open(); else ui.screen('title'); },
   refresh() {
     if (!this.ready) { this.draw(); return; }
-    return Promise.all(this.list.map(f => this.probe(f.code, { t: 'who', code: this.me, name: S.name }).then(r => {
-      this.status[f.code] = !!(r && r.t === 'me');
+    return Promise.all(this.list.map(f => this.probe(f.code, { t: 'who', code: this.me, name: S.name, s: Rank.mine() }).then(r => {
+      this.status[f.code] = !!(r && r.t === 'me'); if (r && r.t === 'me') Rank.keep(f.code, r.s);
       if (r && r.t === 'me' && !f.custom) { const n = cleanName(r.name); if (n !== f.name) { f.name = n; this.save(); } }
     }))).then(() => this.draw());
   },
@@ -5729,9 +6041,10 @@ const Amigos = {
       const em = document.createElement('em'); em.textContent = on ? 'online' : this.ready ? 'offline' : 'conectando…';
       const call = document.createElement('button'); call.className = 'opt call'; call.textContent = this.called[f.code] || 'Chamar'; call.disabled = !on || !!this.called[f.code];
       const x = document.createElement('button'); x.className = 'x'; x.textContent = '×'; x.setAttribute('aria-label', 'Remover ' + f.name);
-      call.addEventListener('click', () => this.call(f)); x.addEventListener('click', () => { Sound.pop(); this.list = this.list.filter(y => y !== f); this.save(); this.draw(); });
+      call.addEventListener('click', () => this.call(f)); x.addEventListener('click', () => { Sound.pop(); this.list = this.list.filter(y => y !== f); Rank.forget(f.code); this.save(); this.draw(); });
       li.append(dot, b, em, call, x); ul.appendChild(li);
     }
+    Rank.draw();
   },
   addTyped() {
     const code = $('frCode').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -5855,7 +6168,7 @@ function command(p, c) {
     if (S.state === 'goal' && S.stateT >= .8) finishGoal(); else if (S.state === 'replay' && S.stateT >= .6) replayEnd();
     return;
   }
-  if (S.state !== 'play' || p.team < 0) return;
+  if (S.state !== 'play' || p.team < 0 || p.off > 0 || S.fz > 0) return;
   if (c.c === 'air') { if (looseNear(p, 2.2, .55, 2.9)) lance(p, ball.y > 1.3 ? 'header' : 'volley', .75, c.z); }
   else if (c.c === 'tackle') tackle(p, Math.hypot(p.vx, p.vz) > 4.9);
   else if (c.c === 'shot') {
@@ -6058,9 +6371,10 @@ function bindUI() {
   $('name').value = S.name; for (const k in NAMES) $('n-' + k).value = S.names[k]; ui.modeTexts();
   function choose(btn, sel) { document.querySelectorAll(sel).forEach(x => x.setAttribute('aria-pressed', x === btn)); }
   const c = load('pelada-camisa'), cb = c && document.querySelector(`[data-shirt="${c}"]`); if (cb) choose(cb, '[data-shirt]');
+  const rf = load('pelada-juiz'), rb = rf === '0' && document.querySelector('[data-ref="0"]'); if (rb) { choose(rb, '[data-ref]'); S.ref = 0; }
   const mp = load('pelada-mapa'), mb = mp && document.querySelector(`[data-map="${mp}"]`); if (mb) { choose(mb, '[data-map]'); S.map = mp; }
   const mo = new Date().getMonth(), wt = load('pelada-tempo') || (mo === 11 ? 'natal' : null), wb = wt && document.querySelector(`[data-weather="${wt}"]`); if (wb) { choose(wb, '[data-weather]'); S.weather = wt; }
-  for (const [attr, fn] of [['shirt', v => { S.shirt = v; me.ch.setShirt(v); store('pelada-camisa', v); if (S.state === 'look') Look.shirt(); }], ['weather', v => { S.weather = v; store('pelada-tempo', v); if (S.state === 'select') openSelect(); }], ['mode', v => { S.mode = v; targetLabels(v, 'data-target', 'targetLab'); }], ['map', v => { S.map = v; store('pelada-mapa', v); if (S.state === 'select') openSelect(); }], ['target', v => S.target = +v], ['diff', v => S.diff = +v], ['gfx', v => { store('pelada-graficos', v); setLevel(v); }]])
+  for (const [attr, fn] of [['shirt', v => { S.shirt = v; me.ch.setShirt(v); store('pelada-camisa', v); if (S.state === 'look') Look.shirt(); }], ['weather', v => { S.weather = v; store('pelada-tempo', v); if (S.state === 'select') openSelect(); }], ['mode', v => { S.mode = v; targetLabels(v, 'data-target', 'targetLab'); }], ['map', v => { S.map = v; store('pelada-mapa', v); if (S.state === 'select') openSelect(); }], ['target', v => S.target = +v], ['diff', v => S.diff = +v], ['ref', v => { S.ref = +v; store('pelada-juiz', v); }], ['gfx', v => { store('pelada-graficos', v); setLevel(v); }]])
     for (const b of document.querySelectorAll(`[data-${attr}]`)) b.addEventListener('click', () => { Sound.init(); Sound.pop(); choose(b, `[data-${attr}]`); fn(b.dataset[attr]); if (attr === 'gfx') for (const o of document.querySelectorAll('[data-gfx]')) o.setAttribute('aria-pressed', String(o.dataset.gfx === b.dataset.gfx)); });
   const sel = document.querySelector('[data-shirt][aria-pressed="true"]'); if (sel) { S.shirt = sel.dataset.shirt; me.ch.setShirt(S.shirt); }
   $('resumeBtn').addEventListener('click', () => Resume.go());
@@ -6173,7 +6487,7 @@ async function boot() {
   loadNames(); Look.load(); Camp.load(); Resume.load(); S.level = firstLevel();
   try { renderer = new Renderer($('gl'), S.level); renderer.setQuality(S.level); renderer.resizeCanvas(); initGame(renderer); setLevel(S.level); }
   catch (e) { console.error(e); $('loading').textContent = 'Este aparelho não conseguiu abrir os gráficos 3D (WebGL 2). Atualize o navegador ou abra em outro aparelho.'; return; }
-  bindUI(); Ball.load(); $('loading').hidden = true; ui.screen('title'); Net.init(); Amigos.init();
+  bindUI(); Ball.load(); Cards.bind(); Rank.bind(); $('loading').hidden = true; ui.screen('title'); Net.init(); Amigos.init();
   $('gl').addEventListener('webglcontextlost', e => { e.preventDefault(); Resume.save(true); $('loading').hidden = false; $('loading').textContent = 'Os gráficos pararam. Recarregando…'; setTimeout(() => location.reload(), 600); });
   const resize = () => R.resizeCanvas();
   window.addEventListener('resize', resize); if (window.ResizeObserver) new ResizeObserver(resize).observe($('gl'));
@@ -6200,7 +6514,7 @@ async function boot() {
   };
   requestAnimationFrame(loop);
 }
-window.__pelada = { Gk, Tempo, animate, dribble: (p, k) => dribble(p, k, null), lance: (p, k) => lance(p, k, .8, 0), giveBall: p => giveBall(p), doContext: () => doContext(), Casa, Amigos, S, Replay, Gag, Camp, Weather, Look, endMatch: w => endMatch(w), update, hud, frame, setLevel, crowdCount: () => Crowd.count(), get Prog() { return Prog; }, get Tour() { return Tour; }, get Net() { return Net; }, get Crowd() { return Crowd; }, get R() { return R; }, get W() { return W; }, get ball() { return ball; }, get me() { return me; }, get people() { return people; }, get cam() { return cam; }, get teams() { return teams; }, Net, command, draw: () => render(), startStory, skipIntro, startMatch, contextAction, dribble, lance, cross, celebrate, finishGoal, input };
+window.__pelada = { Rank, Fouls, Cards, Daily, Gk, Tempo, animate, dribble: (p, k) => dribble(p, k, null), lance: (p, k) => lance(p, k, .8, 0), giveBall: p => giveBall(p), doContext: () => doContext(), Casa, Amigos, S, Replay, Gag, Camp, Weather, Look, endMatch: w => endMatch(w), update, hud, frame, setLevel, crowdCount: () => Crowd.count(), get Prog() { return Prog; }, get Tour() { return Tour; }, get Net() { return Net; }, get Crowd() { return Crowd; }, get R() { return R; }, get W() { return W; }, get ball() { return ball; }, get me() { return me; }, get people() { return people; }, get cam() { return cam; }, get teams() { return teams; }, Net, command, draw: () => render(), startStory, skipIntro, startMatch, contextAction, dribble, lance, cross, celebrate, finishGoal, input };
 boot();
 </script>
 
