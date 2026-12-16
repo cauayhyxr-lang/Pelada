@@ -331,6 +331,8 @@ input[type=text]{font:600 22px var(--ui);color:var(--ink);background:var(--chalk
 @media (hover:hover) and (pointer:fine){#hint{display:none}}
 #callBar{position:absolute;top:calc(56px + var(--it));left:50%;transform:translateX(-50%);z-index:71;display:flex;align-items:center;gap:8px;background:#16192a;color:#fff;border:3px solid var(--turf);border-radius:16px;padding:7px 10px;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:96vw;white-space:nowrap}
 #callBar span{font:16px var(--display)}#callBar button{padding:6px 12px;min-height:0;width:auto;font-size:15px}
+#hPanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:72;width:min(380px,92vw);max-height:84%;overflow:auto;display:flex;flex-direction:column;gap:8px;background:var(--panel);border:2px solid var(--chalk);border-radius:16px;padding:12px}
+#hPanel ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 #callPick{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:72;width:min(380px,92vw);max-height:80%;overflow:auto;display:flex;flex-direction:column;gap:8px;background:var(--panel);border:2px solid var(--chalk);border-radius:16px;padding:12px}
 #callPick ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 body.ultra #gl{filter:contrast(1.12) saturate(1.12) brightness(.98)}
@@ -380,7 +382,8 @@ body.ultra #vignette{background:radial-gradient(ellipse at 50% 45%,transparent 4
   <section id="tvGame" hidden><div class="tvbox"><canvas id="tvCanvas" width="320" height="180"></canvas><div class="tvbar"><span id="tvMsg"></span><button id="tvSwap" class="opt">Jogar embaixadinha</button><button id="tvExit" class="opt">Sair do videogame</button></div></div></section>
   <div id="callBar" hidden><span id="callTxt"></span><button class="primary" id="callYes">Atender</button><button class="opt" id="callMute">🎙 Falando</button><button class="ghost" id="callNo">Recusar</button></div>
   <div id="callPick" hidden><b>Ligar pra quem?</b><ul id="callList"></ul><button class="ghost" id="callClose">Fechar</button></div>
-  <div id="houseBar" hidden><button class="tool" id="emoBtn">😀 Reações</button><button class="tool" id="callBtn">📞 Ligar</button><div id="emotes" hidden></div></div>
+  <div id="hPanel" hidden><b id="hpTitle"></b><ul id="hpList"></ul><button class="ghost" id="hpClose">Fechar</button></div>
+  <div id="houseBar" hidden><button class="tool" id="emoBtn">😀 Reações</button><button class="tool" id="callBtn">📞 Ligar</button><button class="tool" id="decBtn">🎨 Decorar</button><div id="emotes" hidden></div></div>
   <button id="action" hidden></button>
   <div id="crowdChip" hidden aria-label="Pessoas assistindo">Torcida <b id="crowdN">2</b></div>
   <div id="pk" hidden>
@@ -1594,7 +1597,7 @@ class Batcher {
 
 function buildWorld(R) {
   const root = new Node(), groups = {};
-  for (const k of ['base', 'south', 'roof', 'backTall', 'backLow', 'far']) groups[k] = root.add(new Node());
+  for (const k of ['base', 'south', 'roof', 'backTall', 'backLow', 'far', 'rooms']) groups[k] = root.add(new Node());
   let mid = 0;
   const mk = (tex, o = {}) => Object.assign({ id: ++mid, tex: tex ? R.texFrom(tex, o.clamp) : null }, o);
   const MT = {
@@ -1831,7 +1834,48 @@ function buildWorld(R) {
   box('base', MT.flat, 3.5, 1.1, -13.9, .03, .03, .5, hex('#cfd6dc'));
   geo('base', MT.gloss, G.rbox(.2, .09, .3, .03), 3.55, .85, -13.38, hex('#d8452f'));
 
+  /* espelho e chuveirinho */
+  for (const [dx, col, nm] of [[-1.25, '#8b5a2b', 'QUARTO'], [.15, '#3f86c9', 'BANHEIRO']]) { box('base', MT.flat, dx, 1.1, -15.9, 1.0, 2.2, .06, hex('#f7f2e4')); box('base', MT.wood, dx, 1.05, -15.86, .84, 2.06, .05, hex(col)); geo('base', MT.gloss, G.sphere(.05, 8, 6), dx + .3, 1.05, -15.8, hex('#e5bd45')); box('base', MT.flat, dx, 2.35, -15.88, .7, .16, .03, hex('#f7f2e4')); }
+  geo('base', MT.gloss, G.cyl(.025, .025, 2.4, 8), 3.75, 1.2, -9.7, hex('#cfd6dc')); box('base', MT.gloss, 3.62, 2.35, -9.7, .3, .06, .16, hex('#cfd6dc')); geo('base', MT.gloss, G.cyl(.35, .35, .03, 14), 3.4, .03, -9.7, hex('#9ec7e0'));
+
+  /* ===== cômodos novos: ficam longe da rua e a pessoa vai por uma porta ===== */
+  const room = (cz, floorCol, wallCol, floorMat = MT.wood) => {
+    geo('rooms', floorMat, G.plane(7.9, 7.9, .4), 0, .152, cz); box('rooms', MT.concrete, 0, .07, cz, 8.1, .15, 8.1, floorMat === MT.wood ? W : hex('#4f8f3a'));
+    for (const s of [-1, 1]) box('rooms', MT.plaster, s * 4.0, 1.55, cz, .12, 2.9, 7.0, wallCol);
+    box('rooms', MT.plaster, 0, 1.55, cz + 3.5, 8.1, 2.9, .12, wallCol); box('rooms', MT.plaster, 0, .36, cz - 3.5, 8.1, .45, .12, wallCol);
+  };
+  const doorAt = (x, y, z, ry, col) => { box('rooms', MT.flat, x, 1.1, z, 1.0, 2.2, .06, hex('#f7f2e4'), ry); };
+  /* quarto: cama, guarda-roupa, mesa com computador, espelho */
+  room(-30, null, hex('#c9d8f2'));
+  box('rooms', MT.wood, -2.6, .38, -31.5, 2.0, .35, 1.5); geo('rooms', MT.flat, G.rbox(1.9, .22, 1.4, .1), -2.6, .64, -31.5, hex('#e9e5dc')); geo('rooms', MT.flat, G.rbox(1.2, .16, 1.46, .07), -2.3, .74, -31.5, hex('#2f6fe4')); geo('rooms', MT.flat, G.rbox(.4, .18, .9, .08), -3.4, .84, -31.5, hex('#f7f5ef'));
+  box('rooms', MT.wood, 3.2, 1.0, -31.8, 1.2, 2.0, .8, hex('#8b5a2b')); box('rooms', MT.flat, 3.2, 1.0, -31.38, .04, 1.8, .02, hex('#5b3a1a'));
+  box('rooms', MT.wood, 1.0, .55, -32.4, 1.6, .08, .8); box('rooms', MT.wood, .3, .27, -32.4, .06, .54, .7); box('rooms', MT.wood, 1.7, .27, -32.4, .06, .54, .7);
+  box('rooms', MT.flat, 1.0, .85, -32.4, .55, .4, .05, hex('#1a1d26')); box('rooms', MT.glow, 1.0, .85, -32.37, .48, .33, .02, hex('#6aa8ff')); box('rooms', MT.flat, 1.0, .62, -32.2, .5, .03, .2, hex('#2b2f3a'));
+  box('rooms', MT.wood, -3.94, 1.5, -29.6, .05, 1.6, .9, hex('#7a4a22')); box('rooms', MT.glow, -3.9, 1.5, -29.6, .02, 1.45, .78, hex('#bfe3f0'));
+  geo('rooms', MT.rug, G.plane(2.4, 1.6, 1), 0, .17, -29.8);
+  /* banheiro: vaso, pia com espelho, banheira */
+  room(-42, null, hex('#bfe9e2'));
+  geo('rooms', MT.gloss, G.rbox(.5, .4, .7, .12), 3.3, .35, -44.2, hex('#f4f6f7')); geo('rooms', MT.gloss, G.rbox(.55, .6, .2, .08), 3.3, .75, -44.55, hex('#f4f6f7'));
+  box('rooms', MT.wood, -3.0, .5, -44.3, 1.1, 1.0, .6, hex('#c58b4a')); geo('rooms', MT.gloss, G.rbox(.8, .1, .5, .06), -3.0, 1.03, -44.28, hex('#f4f6f7')); box('rooms', MT.glow, -3.0, 1.9, -45.5, 1.0, 1.0, .04, hex('#bfe3f0'));
+  geo('rooms', MT.gloss, G.rbox(2.2, .6, 1.0, .2), 0, .45, -44.8, hex('#f4f6f7')); box('rooms', MT.glow, 0, .72, -44.8, 1.9, .04, .7, hex('#8fd3ff'));
+  geo('rooms', MT.flat, G.plane(1.8, 1.0, 1), 1.9, .17, -41.5, hex('#e07a3f'));
+  /* quintal: grama, cerquinha, árvore, casinha do cachorro, gol de chinelo */
+  room(-54, null, hex('#e8c88a'), MT.leaves);
+  geo('rooms', MT.leaves, bush(1.3, 2), -2.6, 2.4, -55.8, hex('#6fb04a')); geo('rooms', MT.wood, G.cyl(.18, .24, 1.6, 8), -2.6, .9, -55.8, hex('#7a4a22'));
+  box('rooms', MT.flat, 2.8, .45, -55.8, 1.0, .9, 1.0, hex('#d8452f')); geo('rooms', MT.roof, G.gable(1.2, .5, 1.2), 2.8, .9, -55.8); box('rooms', MT.flat, 2.8, .35, -55.29, .35, .5, .03, hex('#2b1b10'));
+  for (const x of [-1.2, 1.2]) box('rooms', MT.flat, x, .3, -52.5, .08, 1.3, .08, hex('#f7f2e4')); box('rooms', MT.flat, 0, .95, -52.5, 2.5, .08, .08, hex('#f7f2e4'));
+  /* portas dos cômodos novos */
+  doorAt(-1.2, 1.1, -26.58, 0); doorAt(3.93, 1.1, -28.6, Math.PI / 2); box('rooms', MT.flat, -1.2, 1.1, -26.62, .84, 2.06, .05, hex('#8b5a2b')); box('rooms', MT.flat, 3.89, 1.1, -28.6, .05, 2.06, .84, hex('#3f86c9'));
+  doorAt(0, 1.1, -38.58, 0); box('rooms', MT.flat, 0, 1.1, -38.62, .84, 2.06, .05, hex('#3f86c9')); doorAt(2.5, 1.1, -50.58, 0); box('rooms', MT.flat, 2.5, 1.1, -50.62, .84, 2.06, .05, hex('#8b5a2b'));
+
   B.build(R, groups);
+
+  /* enfeites que se compra com moedas (só aparecem dentro da casa) */
+  const deco = {}, mkd = (k, fn) => { const g = new Geo(); fn(g); const n = root.add(new Node(R.mesh(g), MT.flat)); n.visible = false; n.static = true; deco[k] = n; };
+  mkd('flag', g => { g.add(G.box(.03, 1.0, 1.55, .5), M4.trs(-3.9, 1.9, -11.4), hex('#169b45')); g.add(G.box(.036, .62, .62, .5), M4.trs(-3.89, 1.9, -11.4, .785, 0, 0), hex('#ffd51f')); g.add(G.cyl(.2, .2, .04, 14), M4.trs(-3.88, 1.9, -11.4, 0, 0, 1.5708), hex('#1d4fb8')); });
+  mkd('lights', g => { for (let i = 0; i < 15; i++) g.add(G.sphere(.07, 8, 6), M4.trs(-3.6 + i * .51, 2.62 - Math.sin(i / 14 * 3.14) * .12, -15.85), hex(['#ff4d3a', '#ffd51f', '#3bd06b', '#4aa3ff'][i % 4])); });
+  mkd('puff', g => { g.add(G.sphere(.46, 14, 10), M4.trs(-.9, .46, -9.9, 0, 0, 0, 1, .8, 1), hex('#e8552f')); g.add(G.sphere(.2, 10, 8), M4.trs(-.9, .72, -9.9), hex('#ffd51f')); });
+  mkd('cup', g => { g.add(G.cyl(.09, .05, .18, 12), M4.trs(-1.55, .72, -11.4), hex('#f0bd2c')); g.add(G.cyl(.05, .05, .1, 8), M4.trs(-1.55, .6, -11.4), hex('#f0bd2c')); g.add(G.sphere(.05, 8, 6), M4.trs(-1.55, .84, -11.4), hex('#f7d977')); });
 
   /* porta (anima) */
   const door = root.add(new Node().at(-.69, .16, -8.1));
@@ -1845,9 +1889,14 @@ function buildWorld(R) {
   const colliders = [
     [-4.2, -3.82, -16.2, -8], [3.82, 4.2, -16.2, -8], [-4.2, 4.2, -16.2, -15.8], [-4.2, -.68, -8.3, -7.9], [.68, 4.2, -8.3, -7.9],
     [-3.95, -2.65, -12.95, -9.85], [-1.98, -1.12, -12.1, -10.7], [3.2, 3.9, -12.6, -10.2], [-3.95, -1.75, -15.9, -14.05], [.7, 3.9, -15.9, -15.0], [2.95, 3.9, -15.9, -14.9],
-    [3.0, 3.8, -9.2, -8.4], [-3.8, -3.1, -9.1, -8.4], [3.2, 3.9, -14.3, -13.2]
+    [3.0, 3.8, -9.2, -8.4], [-3.8, -3.1, -9.1, -8.4], [3.2, 3.9, -14.3, -13.2],
+    /* quarto, banheiro e quintal */
+    [-4.3, -3.85, -33.7, -26.3], [3.85, 4.3, -33.7, -26.3], [-4.3, 4.3, -33.7, -33.3], [-4.3, 4.3, -26.7, -26.3],
+    [-4.3, -3.85, -45.7, -38.3], [3.85, 4.3, -45.7, -38.3], [-4.3, 4.3, -45.7, -45.3], [-4.3, 4.3, -38.7, -38.3],
+    [-4.3, -3.85, -57.7, -50.3], [3.85, 4.3, -57.7, -50.3], [-4.3, 4.3, -57.7, -57.3], [-4.3, 4.3, -50.7, -50.3],
+    [-3.6, -1.6, -32.3, -30.7], [2.5, 3.9, -32.2, -31.4], [.2, 1.8, -32.8, -32.0], [2.7, 3.9, -44.8, -43.5], [-3.6, -2.4, -44.8, -43.9], [-1.2, 1.2, -45.4, -44.2], [-3.6, -1.6, -56.4, -55.2], [2.2, 3.4, -56.4, -55.2]
   ];
-  return { root, groups, door, colliders, MT, mk, windows, maps: {} };
+  return { root, groups, door, colliders, MT, mk, windows, deco, maps: {} };
 }
 /* ===== Mais detalhe nas texturas ===== */
 (function () {
@@ -2621,7 +2670,7 @@ const Look = {
     ball.x = .1; ball.z = .75; ball.y = BR; ball.owner = null; ball.vx = ball.vy = ball.vz = 0;
     this.spin = 0; this.hold = 0; cam.snap = true; this.draw(); ui.screen('look');
   },
-  close() { toTitle(); cam.snap = true; },
+  close() { if (Casa.fromHouse) { Casa.fromHouse = false; Casa.enter(['me']); return; } toTitle(); cam.snap = true; },
   set(i, v) {
     S.look[i] = v; store('pelada-boneco', JSON.stringify(S.look)); applyLooks({ me: S.look }); me.ch.setKit(true, S.shirt);
     me.action = { name: 'jump', t: 0, dur: .7 }; this.draw();
@@ -2796,10 +2845,11 @@ const Camp = {
   }
 };
 /* ===== Casa: beber água, geladeira, cochilo e videogame ===== */
+const dogSpot = [2.3, -10.2];
 const Casa = {
   playing: false, glasses: 0, snack: 0, g: null, raf: 0, cv: null, cx: null, keys: {}, mirrorT: 0,
   SEATS: [[-3.12, -12.35], [-3.12, -11.3], [-3.12, -10.25]],
-  LABEL: { game: 'Jogar videogame', water: 'Beber água', fridge: 'Abrir a geladeira', nap: 'Dormir na cama', ball: 'Pegar a bola e ir jogar', radio: 'Ligar o rádio' }, mode: 'hockey',
+  LABEL: { game: 'Jogar videogame', water: 'Beber água', fridge: 'Abrir a geladeira', nap: 'Dormir na cama', ball: 'Pegar a bola e ir jogar', radio: 'Ligar o rádio', mom: 'Falar com a mãe', cook: 'Fazer um lanche', shower: 'Tomar banho', dog: 'Brincar com o cachorro', trophy: 'Ver os troféus', mirror: 'Trocar de roupa' }, mode: 'hockey',
   /* o que dá pra fazer onde a pessoa está (r = folga extra, pro dono da sala conferir o pedido de um convidado) */
   kinds(p, r = 0) {
     if (S.state !== 'house') return null;
@@ -2807,6 +2857,18 @@ const Casa = {
     const d = (x, z) => Math.hypot(p.x - x, p.z - z);
     if (!S.restOn && !ball.owner && !this.going && !p.sitting && d(ball.x, ball.z) < 1.2 + r) return 'ball';
     if (d(3.55, -13.75) < 1.15 + r) return 'radio';
+    if (p.user && !p.sitting) {
+      if (d(-3.2, -13.1) < .85 + r) return 'trophy';
+      if (!S.restOn) for (const k in Mais.DOORS) { const D = Mais.DOORS[k]; if (d(D.at[0], D.at[1]) < D.at[2] + r) return k; }
+      if (!Net.on && d(-3.4, -29.6) < .85 + r) return 'mirror';
+      if (d(3.1, -43.4) < .8 + r) return 'toilet';
+      if (d(1.0, -31.6) < .7 + r) return 'pc';
+      if (d(3.0, -9.7) < .75 + r) return 'shower';
+      if (d(2.4, -9.8) < .8 + r && false) return 'dog';
+      if (d(dogSpot[0], dogSpot[1]) < .9 + r) return 'dog';
+      if (d(1.0, -14.95) < .5 + r) return 'cook';
+      if (d(1.2, -13.9) < .75 + r) return 'mom';
+    }
     if (d(-3.1, -11.3) < 1.7 + r) return 'game';
     const w = d(1.8, -15.2), f = d(3.2, -15.0), b = d(-2.6, -14.4);
     if (w < 1.6 + r && w <= f) return 'water';
@@ -2817,17 +2879,19 @@ const Casa = {
   action() {
     if (this.playing || (S.home ? false : false)) return null;
     const k = this.kinds(me); if (!k) return null;
-    return { label: k === 'radio' ? Mais.radioLabel() : this.LABEL[k], run: () => this.go(k) };
+    return { label: k === 'radio' ? Mais.radioLabel() : Mais.DOORS[k] ? Mais.DOORS[k].label : this.LABEL[k] || k, run: () => this.go(k) };
   },
   /* quem aperta o botão: o convidado pede ao dono da sala */
   go(k) {
+    if (k === 'trophy' || k === 'mirror') return Mais.local(k);
     if (Net.guest) { Net.send({ t: 'h', a: k }); if (k === 'game') this.open(); return; }
     this.act(me, k); if (k === 'game') this.open();
   },
   /* vale pra todo mundo e roda só em quem manda na partida */
   act(p, k) {
     if (typeof k === 'string' && k.startsWith('e:')) return Mais.act(p, k);
-    if (S.state !== 'house' || p.action || this.kinds(p, .4) !== k) return;
+    if (['mom', 'cook', 'shower', 'dog', 'toilet', 'pc'].includes(k) || Mais.DOORS[k]) { if (S.state !== 'house' || p.action || (this.kinds(p) !== k && this.kinds(p, .4) !== k)) return; return Mais.extra(p, k); }
+    if (S.state !== 'house' || p.action || (this.kinds(p) !== k && this.kinds(p, .4) !== k)) return;
     if (k === 'radio') return Mais.act(p, k);
     const mine = p === me;
     if (k === 'ball') return this.takeBall(p);
@@ -2877,7 +2941,7 @@ const Casa = {
     }
     p.seat = s; p.sitting = true; p.loop = loop; p.x = s.x; p.z = s.z; p.yaw = s.yaw; p.vx = p.vz = 0; p.y = s.y;
   },
-  stand(p) { const o = p.seat ? p.seat.out : [-2.3, p.z]; p.sitting = false; p.loop = null; p.seat = null; p.x = o[0]; p.z = o[1]; },
+  stand(p) { if (p.seat && p.seat.loop === 'sleep') say(p, 'Bom dia! ☀️', false, 2.2); const o = p.seat ? p.seat.out : [-2.3, p.z]; p.sitting = false; p.loop = null; p.seat = null; p.x = o[0]; p.z = o[1]; },
   /* começa a casa (sozinho ou com amigos) */
   enter(humans) {
     Sound.init(); ui.screen(null); resetScene(); setTeams([[], []]);
@@ -2887,6 +2951,7 @@ const Casa = {
     me.ch.J.chinL.visible = me.ch.J.chinR.visible = false;
     ball.x = -1.05; ball.y = .15 + BR; ball.z = -13.9; ball.vx = ball.vy = ball.vz = 0;
     ui.objective(humans.length > 1 ? 'Na casa: bebe água, joga videogame ou dorme com os amigos. Pegue a bola pra ir jogar!' : 'Na casa: bebe água, joga videogame ou dorme. Pegue a bola pra ir jogar!');
+    dog.node.at(dogSpot[0], .14, dogSpot[1]); dog.node.r[1] = -1.2; Mais.momN = 0;
     cam.snap = true; Sound.pop();
   },
   /* sair da casa: solo volta pro início, online o dono volta pra sala */
@@ -2895,10 +2960,10 @@ const Casa = {
   open() {
     if (S.state !== 'house') return;
     this.playing = true; this.cv = $('tvCanvas'); this.cx = this.cv.getContext('2d');
-    $('tvGame').hidden = false; this.mode = 'hockey'; $('tvSwap').textContent = 'Jogar embaixadinha'; this.reset(true); Sound.pop(); input.reset();
+    $('tvGame').hidden = false; this.mode = 'hockey'; $('tvSwap').textContent = 'Próximo jogo: embaixadinha'; this.reset(true); Sound.pop(); input.reset();
     $('tvMsg').textContent = 'Arraste o dedo ou use as setas para mover.';
     let last = performance.now();
-    const loop = (n) => { if (!this.playing) return; const dt = Math.min(.04, (n - last) / 1000); last = n; if (this.mode === 'keepy') { Mais.kStep(dt); Mais.kDraw(); } else { this.step(dt); this.draw(); } this.raf = requestAnimationFrame(loop); };
+    const loop = (n) => { if (!this.playing) return; const dt = Math.min(.04, (n - last) / 1000); last = n; if (this.mode === 'keepy') { Mais.kStep(dt); Mais.kDraw(); } else if (this.mode === 'race') { Mais.rStep(dt); Mais.rDraw(); } else { this.step(dt); this.draw(); } this.raf = requestAnimationFrame(loop); };
     this.raf = requestAnimationFrame(loop);
   },
   close() {
@@ -3904,7 +3969,7 @@ function updateCamera(dt) {
   else if (S.pen && (st === 'pen' || (st === 'goal' && S.stateT < 1.3))) { pos = [SPOT_X - 4.2 - port * 2.2, 1.8 + port * .9, .5]; look = [GX, .4, 0]; k = 4.5; fov = lerp(.64, .98, port); }
   else if (st === 'title') { const a = S.t * .09; pos = [-10.5 + Math.sin(a) * 2.5, 3.7 + Math.sin(a * 1.7) * .6, Math.sin(a * 1.3) * 3]; look = [2, 1.3, -2.2]; k = 2; }
   else if (st === 'house' || (st === 'street' && me.z < -7.7)) {
-    const z = Math.max(me.z, -14.4);
+    const rc = me.z < -22 ? [-30, -42, -54].reduce((a, c) => Math.abs(c - me.z) < Math.abs(a - me.z) ? c : a) : 0, z = rc ? Math.max(me.z, rc - 2.4) : Math.max(me.z, -14.4);
     pos = [me.x * .3, 6.0 + port * 2.3, z - 4.5 - port * 1.4]; look = [me.x * .55, .55, z + .85]; k = 5; fov = lerp(.85, 1.12, port);
     cam.yaw = 0;
   } else if (st === 'street') {
@@ -3929,6 +3994,7 @@ function updateCamera(dt) {
     else if (S.camMode === 1) { const d = 10.5 + sep * .35 + port * 7; pos = [fx, d * .56, d]; look = [fx, .3, fz * .35]; fov = lerp(.74, 1.08, port); }
     else { const d = 7 + sep * .35 + port * 2; pos = [fx - d * m, d * 1.35, fz * .4]; look = [fx + .8 * m, 0, fz * .75]; }
   }
+  if (!cam.snap && Math.hypot(pos[0] - cam.pos[0], pos[2] - cam.pos[2]) > 9) cam.snap = true;
   if (cam.snap) { cam.pos = pos.slice(); cam.look = look.slice(); cam.snap = false; }
   else for (let i = 0; i < 3; i++) { cam.pos[i] = damp(cam.pos[i], pos[i], k, dt); cam.look[i] = damp(cam.look[i], look[i], k * 1.35, dt); }
   cam.fov = damp(cam.fov, fov, 4, dt);
@@ -3945,8 +4011,9 @@ function updateCamera(dt) {
   const inside = me.z < -8.0 && Math.abs(me.x) < 4.1 && (st === 'house' || st === 'street');
   const g = W.groups, street = !!Field.curb, cut = S.camMode === 1 && (st === 'play' || st === 'count');
   g.roof.visible = g.backTall.visible = street && !inside; g.backLow.visible = inside;
-  g.south.visible = street && !cut; if (!street) W.maps[Field.key].south.visible = !cut;
-  R.lights = inside ? [{ p: [0, 2.7, -11.2], r: 8, c: [1.1, .78, .45] }, { p: [2, 2.4, -14.6], r: 5, c: [.8, .65, .45] }, { p: [2.9, 1.4, -11.4], r: 3.2, c: [.25, .5, .75] }] : [];
+  g.rooms.visible = inside; g.south.visible = street && !cut; if (!street) W.maps[Field.key].south.visible = !cut;
+  const rcz = me.z < -22 ? [-30, -42, -54].reduce((a, c) => Math.abs(c - me.z) < Math.abs(a - me.z) ? c : a) : 0;
+  R.lights = inside && rcz ? [{ p: [0, 2.6, rcz], r: 9, c: [1.1, .85, .55] }, { p: [me.x, 2, me.z], r: 4, c: [.6, .5, .4] }] : inside ? [{ p: [0, 2.7, -11.2], r: 8, c: [1.1, .78, .45] }, { p: [2, 2.4, -14.6], r: 5, c: [.8, .65, .45] }, { p: [2.9, 1.4, -11.4], r: 3.2, c: [.25, .5, .75] }] : [];
 }
 
 /* ---------- laço ---------- */
@@ -5279,7 +5346,7 @@ const Cards = {
 };
 /* ===== Casa: reações, rádio com estações e videogame de embaixadinha ===== */
 const Mais = {
-  radio: 0, t0: 0, step: 0, next: 0, kb: null, bar: false, em: false,
+  momN: 0, dogN: 0, radio: 0, t0: 0, step: 0, next: 0, kb: null, bar: false, em: false,
   EMO: { wave: ['👋', 'Oi!'], clap: ['👏', 'Palmas'], dance: ['💃', 'Dançar'], coracao: ['❤️', 'Amo'], sad: ['😢', 'Triste'], jump: ['🦘', 'Pular'] },
   ST: ['Rádio desligado', 'Samba', 'Forró', 'Pop'],
   radioLabel() { return this.radio >= 3 ? 'Desligar o rádio' : `Ligar o rádio · ${this.ST[this.radio + 1]}`; },
@@ -5299,6 +5366,74 @@ const Mais = {
   },
   go(k) { if (Net.guest) Net.send({ t: 'h', a: k }); else this.act(me, k); },
   setRadio(v) { v = v | 0; if (v === this.radio) return; this.radio = v; this.step = 0; this.next = 0; },
+  MOM: ['Já comeu, filho? Tem pão com queijo!', 'Bebe água que tá calor!', 'Arruma o quarto depois, viu?', 'Cuidado pra não se machucar na pelada!', 'Faz o dever e depois joga!'],
+  DECO: { flag: ['🇧🇷 Bandeira do Brasil', 40], lights: ['🎄 Pisca-pisca', 60], puff: ['🟠 Puff gigante', 50], cup: ['🏆 Taça dourada', 100] },
+  /* ações que acontecem pra todos: mãe, cozinha, banho, cachorro */
+  DOORS: {
+    toQ: { at: [-1.25, -15.3, .6], label: 'Ir pro quarto', go: [-1.2, -27.7, Math.PI] },
+    toB: { at: [.15, -15.3, .55], label: 'Ir pro banheiro', go: [0, -39.8, Math.PI] },
+    fromQ: { at: [-1.2, -27.4, .8], label: 'Voltar pra sala', go: [-1.0, -14.5, 0] },
+    fromB: { at: [0, -39.5, .8], label: 'Voltar pra sala', go: [.15, -14.5, 0] },
+    toY: { at: [3.4, -28.6, .8], label: 'Ir pro quintal', go: [2.5, -51.7, Math.PI] },
+    fromY: { at: [2.5, -51.4, .8], label: 'Voltar pro quarto', go: [3.3, -28.6, -Math.PI / 2] }
+  },
+  extra(p, k) {
+    const mine = p === me && !Net.guest;
+    if (this.DOORS[k]) { const G = this.DOORS[k].go; if (p.sitting) Casa.stand(p); p.x = G[0]; p.z = G[1]; p.yaw = G[2]; p.vx = p.vz = 0; p.loop = null; p.goto = null; Sound.door(); if (p === me) cam.snap = true; return; }
+    if (k === 'toilet') { p.yaw = Math.PI; p.vx = p.vz = 0; say(p, '🚽 Ahh, que alívio...', false, 2.4); later(S.stateT + 1.2, () => Sound.noise(1.2, 900, .5, .12)); return; }
+    if (k === 'pc') { p.yaw = Math.PI; p.vx = p.vz = 0; say(p, pick(['💻 Vendo vídeo de drible...', '💻 Jogando online, calma!', '💻 Pesquisando chuteira nova']), false, 2.8); return; }
+    if (p.sitting) Casa.stand(p);
+    if (k === 'mom') {
+      p.yaw = Math.atan2(people.mae.x - p.x, people.mae.z - p.z); p.vx = p.vz = 0; p.loop = null;
+      say(people.mae, this.MOM[this.momN++ % this.MOM.length], true, 3.2);
+      if (mine && this.momN % 3 === 0) Prog.coins(5, 'Mesada da mãe');
+    } else if (k === 'cook') {
+      p.yaw = Math.atan2(1.35 - p.x, -15.6 - p.z); p.vx = p.vz = 0;
+      p.action = { name: 'cook', t: 0, dur: 4, end: () => { say(p, 'Lanche pronto! 🥪', false, 2.4); Sound.pop(); if (mine) Prog.coins(4, 'Lanche feito'); } };
+      say(p, 'Vou fazer um lanche… 🍳', false, 2);
+    } else if (k === 'shower') {
+      p.yaw = Math.PI / 2; p.loop = 'dance'; p.emote = 3.6; p.vx = p.vz = 0; say(p, '🚿 Cantando no banho!', false, 2.6);
+      for (let i = 0; i < 5; i++) later(S.stateT + i * .6, () => Sound.noise(.5, 5000, .6, .07));
+      if (mine) Prog.add('showers');
+    } else if (k === 'dog') {
+      p.yaw = Math.atan2(dogSpot[0] - p.x, dogSpot[1] - p.z); p.vx = p.vz = 0; Sound.bark(); say(p, '🐶❤️ Au au!', false, 2);
+      p.action = { name: 'crouch', t: 0, dur: .9 };
+      if (mine && ++this.dogN % 5 === 0) Prog.coins(3, 'O cachorro adorou');
+    }
+  },
+  /* painéis que só abrem pra quem apertou: troféus e espelho */
+  local(k) {
+    if (k === 'mirror') { Casa.close(); Casa.fromHouse = true; Look.open(); return; }
+    const A = Object.keys(Prog.d.ach).length;
+    this.panel('🏆 Prateleira de troféus', [
+      [`Conquistas: ${A} de ${ACH.length}`], [`Cartas: ${Object.keys(Prog.d.cards || {}).length}`], [`Moedas: ${Prog.d.coins}`],
+      [`Melhor jogo de gols: ${Prog.d.best.goals || 0}`], [`Vitórias no hóquei: ${Prog.get('hockey')}`], [`Recorde de embaixadinha: ${this.best()}`], [`Recorde na corrida: ${+load('pelada-corrida') || 0}`]]);
+  },
+  panel(title, rows) {
+    $('hpTitle').textContent = title; const ul = $('hpList'); ul.textContent = '';
+    for (const [t, btn, fn] of rows) {
+      const li = document.createElement('li'); li.className = 'fr'; const b = document.createElement('b'); b.textContent = t; b.style.whiteSpace = 'normal'; li.appendChild(b);
+      if (btn) { const k = document.createElement('button'); k.className = 'opt'; k.textContent = btn; k.addEventListener('click', fn); li.appendChild(k); }
+      ul.appendChild(li);
+    }
+    $('hPanel').hidden = false;
+  },
+  decor() {
+    const rows = Object.entries(this.DECO).map(([k, [name, price]]) => {
+      const own = Prog.d.own['deco:' + k];
+      return [`${name}${own ? '' : ' · 🪙 ' + price}`, own ? (this.shown(k) ? 'Tirar' : 'Pôr') : 'Comprar', () => {
+        Sound.pop();
+        if (!own) { if (Prog.d.coins < price) return Prog.toast(`Faltam ${price - Prog.d.coins} moedas.`, 'warn'); Prog.d.coins -= price; Prog.d.own['deco:' + k] = 1; Prog.save(); Prog.draw(); Prog.toast('Comprado!', 'coin'); }
+        else { const o = this.offs(); o[k] = this.shown(k) ? 1 : 0; store('pelada-decor-off', JSON.stringify(o)); }
+        this.decor();
+      }];
+    });
+    this.panel(`🎨 Decorar a casa · 🪙 ${Prog.d.coins}`, rows);
+  },
+  offs() { try { return JSON.parse(load('pelada-decor-off')) || {}; } catch (e) { return {}; } },
+  shown(k) { return !!Prog.d.own['deco:' + k] && !this.offs()[k]; },
+  /* enfeites só aparecem dentro da casa */
+  deco() { const inH = S.state === 'house' && S.home; for (const k in this.DECO) { const n = W.deco && W.deco[k]; if (n) n.visible = inH && this.shown(k); } },
   /* host: reação acaba sozinha ou ao andar; robôs dançam com o rádio */
   tick(dt) {
     for (const k of KEYS) {
@@ -5309,6 +5444,7 @@ const Mais = {
   },
   /* batida do rádio: roda em todos os aparelhos, sem mandar som pela rede */
   beat() {
+    this.deco();
     if (!(S.state === 'house' && S.home)) { this.radio = 0; return; }
     if (!this.radio || !Sound.ac || Sound.ac.state === 'suspended') return;
     const now = performance.now() / 1000, bpm = [0, 104, 118, 112][this.radio], dur = 60 / bpm / 4;
@@ -5347,17 +5483,41 @@ const Mais = {
       b.addEventListener('click', () => { Sound.init(); Sound.pop(); this.go('e:' + k); this.em = false; grid.hidden = true; b.blur(); }); grid.appendChild(b);
     }
     $('emoBtn').addEventListener('click', () => { Sound.init(); Sound.pop(); this.em = !this.em; grid.hidden = !this.em; });
+    $('decBtn').addEventListener('click', () => { Sound.init(); Sound.pop(); this.em = false; grid.hidden = true; this.decor(); });
+    $('hpClose').addEventListener('click', () => { Sound.pop(); $('hPanel').hidden = true; });
     $('callBtn').addEventListener('click', () => { Sound.init(); Sound.pop(); this.em = false; grid.hidden = true; Ligar.openList(); });
     $('tvSwap').addEventListener('click', () => { Sound.pop(); this.swapGame(); });
     const cv = $('tvCanvas');
-    cv.addEventListener('pointerdown', () => { if (Casa.playing && Casa.mode === 'keepy') this.kTap(); });
+    cv.addEventListener('pointerdown', e => { if (!Casa.playing) return; if (Casa.mode === 'keepy') this.kTap(); else if (Casa.mode === 'race') { const r = cv.getBoundingClientRect(); this.rMove(e.clientX < r.left + r.width / 2 ? -1 : 1); } });
+    addEventListener('keydown', e => { if (Casa.playing && Casa.mode === 'race' && ['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(e.code)) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) this.rMove(e.code === 'ArrowLeft' || e.code === 'KeyA' ? -1 : 1); } }, true);
     addEventListener('keydown', e => { if (Casa.playing && Casa.mode === 'keepy' && (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter')) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) this.kTap(); } }, true);
+  },
+  /* ---------- videogame 3: corrida (desvie dos carros) ---------- */
+  rReset() { this.rb = { lane: 1, x: 160, cars: [], t: 0, sp: 110, n: 0, over: 0, spawn: .5, y: 0 }; $('tvMsg').textContent = `Toque na esquerda ou direita pra trocar de faixa. Recorde: ${+load('pelada-corrida') || 0}`; },
+  rMove(d) { const b = this.rb; if (!b) return; if (b.over > 0) { if (b.over > 1) this.rReset(); return; } b.lane = clamp(b.lane + d, 0, 2); },
+  rStep(dt) {
+    if (!this.rb) this.rReset(); const b = this.rb;
+    if (b.over > 0) { b.over += dt; return; }
+    b.t += dt; b.sp = 110 + b.t * 7; b.y = (b.y + b.sp * dt) % 40; b.x += ((80 + b.lane * 80) - b.x) * Math.min(1, dt * 14);
+    b.spawn -= dt; if (b.spawn <= 0) { b.cars.push({ lane: (Math.random() * 3) | 0, y: -20, c: ['#e0452f', '#ffd51f', '#8a56e0', '#fff'][(Math.random() * 4) | 0] }); b.spawn = Math.max(.35, 1 - b.t * .012) * (.7 + Math.random() * .6); }
+    for (const c of b.cars) { c.y += b.sp * dt * 1.15; if (!c.hit && c.lane === b.lane && c.y > 130 && c.y < 170) { c.hit = 1; b.over = .01; const rec = Math.floor(b.t * 10) > (+load('pelada-corrida') || 0); b.n = Math.floor(b.t * 10); if (rec) store('pelada-corrida', String(b.n)); $('tvMsg').textContent = `Bateu! ${b.n} pontos${rec ? ' · NOVO RECORDE!' : ''}`; Sound.bounce && Sound.bounce(2); } }
+    b.cars = b.cars.filter(c => c.y < 200); b.n = Math.floor(b.t * 10);
+  },
+  rDraw() {
+    const x = Casa.cx, b = this.rb; if (!b) return;
+    x.fillStyle = '#2d8f4f'; x.fillRect(0, 0, 320, 180); x.fillStyle = '#3a3f4a'; x.fillRect(40, 0, 240, 180);
+    x.fillStyle = 'rgba(255,255,255,.7)'; for (const lx of [120, 200]) for (let y = -40 + b.y; y < 180; y += 40) x.fillRect(lx - 2, y, 4, 20);
+    x.font = '26px sans-serif'; x.textAlign = 'center';
+    for (const c of b.cars) { x.fillStyle = c.c; x.fillRect(80 + c.lane * 80 - 15, c.y - 14, 30, 30); x.fillStyle = 'rgba(0,0,0,.4)'; x.fillRect(80 + c.lane * 80 - 11, c.y - 8, 22, 9); }
+    x.fillText('🏎️', b.x, 168);
+    x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(110, 6, 100, 22); x.fillStyle = '#fff'; x.font = 'bold 15px sans-serif'; x.fillText(String(b.n), 160, 23);
+    if ((Casa.mirrorT += 1) % 3 === 0) { try { const m = W.MT && W.MT.tv; if (m) { if (!m.orig) m.orig = TEX.tv(); R.updateTex(m.tex, Casa.cv); } } catch (e) {} }
   },
   /* ---------- videogame 2: embaixadinha ---------- */
   swapGame() {
-    Casa.mode = Casa.mode === 'keepy' ? 'hockey' : 'keepy';
-    if (Casa.mode === 'keepy') this.kReset(); else { Casa.reset(true); $('tvMsg').textContent = 'Arraste o dedo ou use as setas para mover.'; }
-    $('tvSwap').textContent = Casa.mode === 'keepy' ? 'Jogar hóquei' : 'Jogar embaixadinha';
+    const O = ['hockey', 'keepy', 'race']; Casa.mode = O[(O.indexOf(Casa.mode) + 1) % 3]; this.rb = null;
+    if (Casa.mode === 'keepy') this.kReset(); else if (Casa.mode === 'race') this.rReset(); else { Casa.reset(true); $('tvMsg').textContent = 'Arraste o dedo ou use as setas para mover.'; }
+    $('tvSwap').textContent = 'Próximo jogo: ' + { hockey: 'embaixadinha', keepy: 'corrida', race: 'hóquei' }[Casa.mode];
   },
   best() { return +load('pelada-embaixada') || 0; },
   kReset() {
