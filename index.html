@@ -441,6 +441,7 @@ body.ultra #vignette{background:radial-gradient(ellipse at 50% 45%,transparent 4
           <button class="primary" id="friendsBtn" hidden>Amigos</button>
           <button class="primary" id="start">Começar em casa</button>
           <button class="ghost" id="quick">Ir direto pra partida</button>
+          <button class="ghost" id="goBairro">🏘️ Bairro: andar e treinar</button>
         </div>
       </div>
     </div>
@@ -1591,6 +1592,18 @@ const TEX = {
   poster: () => canvasTex(256, 360, (x) => { const g = x.createLinearGradient(0, 0, 0, 360); g.addColorStop(0, '#0d3b8f'); g.addColorStop(1, '#071c46'); x.fillStyle = g; x.fillRect(0, 0, 256, 360); x.fillStyle = '#ffd21f'; x.beginPath(); x.arc(128, 150, 78, 0, 7); x.fill(); x.fillStyle = '#0d3b8f'; x.font = '110px Bungee, Impact, sans-serif'; x.textAlign = 'center'; x.fillText('10', 128, 192); x.fillStyle = '#fff'; x.font = '42px Bungee, Impact, sans-serif'; x.fillText('CRAQUE', 128, 290); x.fillText('DA RUA', 128, 338); })
 };
 
+/* barro de taipa (com varas de madeira) e terra batida do bairro */
+TEX.barro = () => canvasTex(256, 256, (x, w, h) => {
+  x.fillStyle = '#e0904a'; x.fillRect(0, 0, w, h); speckle(x, w, h, 5200, 190, 38, 3, .14);
+  for (let i = 0; i < 18; i++) { x.fillStyle = `rgba(112,72,38,${rr(.04, .12)})`; x.beginPath(); x.ellipse(rr(20, 236), rr(20, 236), rr(10, 38), rr(8, 24), 0, 0, 7); x.fill(); }
+  for (let r = 0; r < 7; r++) { const y = 16 + r * 36 + rr(-4, 4), x0 = rr(0, 40), L = rr(110, 210); x.fillStyle = 'rgba(88,60,34,.6)'; x.fillRect(x0, y, L, 3); x.fillStyle = 'rgba(255,232,196,.3)'; x.fillRect(x0, y - 2, L * .9, 1.5); }
+});
+TEX.areia = () => canvasTex(256, 256, (x, w, h) => {
+  x.fillStyle = '#dcc79c'; x.fillRect(0, 0, w, h); speckle(x, w, h, 7000, 205, 40, 2.5, .3);
+  for (let i = 0; i < 34; i++) { x.fillStyle = `rgba(128,98,60,${rr(.03, .09)})`; x.beginPath(); x.ellipse(rr(0, w), rr(0, h), rr(10, 44), rr(6, 22), 0, 0, 7); x.fill(); }
+  for (let i = 0; i < 60; i++) { x.fillStyle = 'rgba(96,74,46,.4)'; x.beginPath(); x.arc(rr(0, w), rr(0, h), rr(.8, 2.2), 0, 7); x.fill(); }
+});
+
 class Batcher {
   constructor() { this.b = new Map(); }
   add(group, mat, geo, m, col) {
@@ -1602,7 +1615,7 @@ class Batcher {
 
 function buildWorld(R) {
   const root = new Node(), groups = {};
-  for (const k of ['base', 'south', 'roof', 'backTall', 'backLow', 'far', 'rooms']) groups[k] = root.add(new Node());
+  for (const k of ['base', 'south', 'roof', 'backTall', 'backLow', 'far', 'rooms', 'bairro']) groups[k] = root.add(new Node());
   let mid = 0;
   const mk = (tex, o = {}) => Object.assign({ id: ++mid, tex: tex ? R.texFrom(tex, o.clamp) : null }, o);
   const MT = {
@@ -1872,6 +1885,115 @@ function buildWorld(R) {
   /* portas dos cômodos novos */
   doorAt(-1.2, 1.1, -26.58, 0); doorAt(3.93, 1.1, -28.6, Math.PI / 2); box('rooms', MT.flat, -1.2, 1.1, -26.62, .84, 2.06, .05, hex('#8b5a2b')); box('rooms', MT.flat, 3.89, 1.1, -28.6, .05, 2.06, .84, hex('#3f86c9'));
   doorAt(0, 1.1, -38.58, 0); box('rooms', MT.flat, 0, 1.1, -38.62, .84, 2.06, .05, hex('#3f86c9')); doorAt(2.5, 1.1, -50.58, 0); box('rooms', MT.flat, 2.5, 1.1, -50.62, .84, 2.06, .05, hex('#8b5a2b'));
+  for (const x of [-.8, .8]) box('rooms', MT.wood, x, .95, -57.5, .14, 1.6, .14, hex('#8a6a42')); box('rooms', MT.wood, 0, 1.75, -57.5, 1.74, .14, .14, hex('#8a6a42')); signPanel('rooms', 'BAIRRO', '#2f6f3a', '#fff6de', 0, 1.4, -57.62, 1.2, .4, Math.PI);
+
+
+  /* ===== Bairro: casa de barro, terreiro, vizinhos e campinho de chinelo (fica longe, a leste) ===== */
+  const BX = 240, BZ = -60, GY = .14;
+  MT.barro = mk(TEX.barro(), { ao: true }); MT.areia = mk(TEX.areia());
+  const bx = (mat, x, y, z, w, h, d, col = W, ry = 0, uv = .4) => box('bairro', mat, BX + x, GY + y, BZ + z, w, h, d, col, ry, uv);
+  const bg = (mat, ge, x, y, z, col = W, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => geo('bairro', mat, ge, BX + x, GY + y, BZ + z, col, rx, ry, rz, sx, sy, sz);
+  const bcol = [], solid = (x1, x2, z1, z2) => bcol.push([BX + x1, BX + x2, BZ + z1, BZ + z2]);
+  const SLOPE = .36;
+  /* chão de terra, estrada e capim */
+  bg(MT.areia, G.plane(80, 60, .12), 0, 0, -2, hex('#f2e2c0'));
+  bg(MT.areia, G.plane(80, 4.6, .1), 0, .018, -6, hex('#ffe9c4'));
+  for (const z of [-6.9, -5.1]) bg(MT.areia, G.plane(80, .5, .2), 0, .022, z, hex('#d9bb8a'));
+  for (const [x, z, w, d] of [[-30, 10, 14, 10], [30, -2, 12, 9], [-12, 21, 22, 6], [24, 21, 16, 6], [-30, -22, 12, 9], [0, -26, 18, 5], [32, -24, 8, 8]]) bg(MT.leaves, G.plane(w, d, .18), x, .02, z, hex('#9cbd6c'));
+  /* terreiro varrido na frente da casa */
+  bg(MT.areia, G.plane(20, 12, .12), 0, .024, 2.4, hex('#f7e6c2'));
+
+  /* ---- a casa de barro ---- */
+  bx(MT.barro, 0, 1.375, 12.4, 14.4, 2.75, 5.2, W, 0, .32);
+  solid(-7.3, 7.3, 9.7, 15.1);
+  bx(MT.flat, 0, .22, 9.775, 14.5, .44, .05, hex('#a8794a'));
+  bg(MT.areia, G.plane(14.4, 2.6, .12), 0, .03, 8.9, hex('#ecd3a2'));
+  /* porta escura e janela */
+  bx(MT.wood, -.4, 1.1, 9.76, 1.32, 2.2, .06, hex('#c9a574'));
+  bx(MT.flat, -.4, 1.05, 9.725, 1.1, 2.1, .06, hex('#140d09'));
+  bx(MT.wood, 3.6, 1.7, 9.76, 1.7, 1.3, .06, hex('#c9a574'));
+  bx(MT.flat, 3.6, 1.7, 9.725, 1.5, 1.1, .06, hex('#33200f'));
+  /* telhado de telha */
+  bg(MT.roof, G.gable(15.8, SLOPE * 3.9, 7.8), 0, 2.32, 12.5);
+  bx(MT.wood, 0, 2.3, 8.62, 15.8, .12, .12, hex('#7a5532'));
+  /* troncos da varanda */
+  for (const x of [-6.6, -4.3, -1.8, 1.6, 4.1, 6.5]) { bg(MT.wood, G.cyl(.065, .085, 2.4, 7), x, 1.2, 8.75, hex('#b99a70'), 0, 0, rr(-.03, .03)); solid(x - .12, x + .12, 8.63, 8.87); }
+  /* anexo da esquerda, mais baixo */
+  bx(MT.barro, -10, 1.125, 12.55, 5.6, 2.25, 4.5, W, 0, .32);
+  solid(-12.9, -7.1, 10.2, 14.9);
+  bg(MT.roof, G.gable(6.8, SLOPE * 3.15, 6.3), -10, 1.95, 12.55);
+  bx(MT.wood, -10, 1.93, 9.42, 6.8, .1, .1, hex('#7a5532'));
+  bx(MT.flat, -10.6, 1.4, 10.24, .9, .72, .05, hex('#2a190d'));
+  for (let i = 0; i < 5; i++) bx(MT.flat, -10.95 + i * .175, 1.4, 10.2, .035, .72, .03, hex('#d3d6d8'));
+  bx(MT.flat, -10.6, 1.0, 10.2, 1.0, .06, .12, hex('#cdbd9e'));
+  /* varal, escada, tijolos, planta em vaso */
+  const pole = (x, z, h) => { bg(MT.wood, G.cyl(.05, .065, h, 6), x, h / 2, z, hex('#a98355')); solid(x - .1, x + .1, z - .1, z + .1); };
+  const wireA = [10.5, 2.4, 6.2], wireB = [16.6, 2.3, 7.4];
+  pole(wireA[0], wireA[2], 2.5); pole(wireB[0], wireB[2], 2.4);
+  const cl = ['#d9435e', '#2b2f55', '#e8c9a0', '#d84a2f', '#f1ece4', '#7fa2cf', '#3b3d44', '#8fbf9a', '#c9a0d6', '#e6d27a'];
+  let px = wireA[0], py = wireA[1], pz = wireA[2];
+  for (let i = 1; i <= 10; i++) {
+    const t = i / 10, x = lerp(wireA[0], wireB[0], t), z = lerp(wireA[2], wireB[2], t), y = lerp(wireA[1], wireB[1], t) - Math.sin(t * Math.PI) * .22;
+    const dx = x - px, dz = z - pz, L = Math.hypot(dx, dz);
+    bx(MT.flat, (x + px) / 2, (y + py) / 2, (z + pz) / 2, .014, .014, L + .02, hex('#33302c'), Math.atan2(dx, dz));
+    if (i < 10) bx(MT.flat, x, y - .3, z, .46, .56, .03, hex(cl[i - 1]), Math.atan2(-dz, dx));
+    px = x; py = y; pz = z;
+  }
+  const lean = .22;
+  for (const z of [11.5, 12.1]) bg(MT.wood, G.box(.06, 2.5, .06, .5), 8.0 - lean * 1.22, 1.22, z, hex('#a2845a'), 0, 0, lean);
+  for (let i = 0; i < 6; i++) { const y = .35 + i * .4; bg(MT.wood, G.box(.05, .05, .7, .5), 8.0 - lean * y, y, 11.8, hex('#a2845a')); }
+  const pile = (cx, cz, rows) => {
+    for (let j = 0; j < rows; j++) for (let i = 0; i < rows - j + 1; i++) for (let k = 0; k < 2; k++)
+      bx(MT.flat, cx + (i - (rows - j) / 2) * .4, .1 + j * .21, cz + (k - .5) * .4, .37, .2, .19, hex(pick(['#c9582f', '#d2653a', '#bf4f2a'])), rr(-.05, .05));
+    solid(cx - (rows + 1) * .2 - .1, cx + (rows + 1) * .2 + .1, cz - .5, cz + .5);
+  };
+  pile(-16.5, 6.6, 4); pile(-14.2, .6, 3);
+  /* árvores (amendoeira) */
+  const copa = (x, z, s) => {
+    for (const [dx, dy, dz, r] of [[0, 5.3, 0, 1.9], [1.8, 4.9, .7, 1.4], [-1.9, 5, -.4, 1.5], [.4, 6.2, .8, 1.3], [-.8, 5.9, -1.2, 1.2], [2.4, 5.5, -1, 1.1], [-2.6, 5.6, 1.1, 1.1], [0, 4.8, 1.8, 1.2]])
+      bg(MT.leaves, bush(r * s, 3), x + dx * s, dy * s, z + dz * s, hex(pick(['#7fb04f', '#6a9e43', '#8cbc58'])));
+  };
+  const arvore = (x, z, s) => { bg(MT.wood, G.cyl(.2 * s, .34 * s, 4.4 * s, 9), x, 2.2 * s, z, hex('#a3978a'), 0, 0, .04); bg(MT.wood, G.cyl(.1 * s, .16 * s, 1.6 * s, 7), x + .5 * s, 4.7 * s, z + .1 * s, hex('#a3978a'), 0, 0, -.6); solid(x - .42 * s, x + .42 * s, z - .42 * s, z + .42 * s); copa(x, z, s); };
+  arvore(-8.4, 3.6, 1.15); arvore(19.5, -1, .85); arvore(-26, -2, 1); arvore(30, 5, 1.05);
+  /* flores, vaso e cachorro */
+  const flor = (x, z, r, col) => { bg(MT.leaves, bush(r, 2), x, r * .7, z, hex('#6f9e45')); for (let i = 0; i < 9; i++) bg(MT.flat, G.sphere(.07, 6, 5), x + rr(-r, r) * .85, r * .7 + rr(-.1, r * .9), z - r * .55 + rr(-.1, .1), hex(col)); };
+  flor(5.9, 8.2, .75, '#e0322a'); flor(-2.9, 7.6, .6, '#fbfaf4'); flor(-6.2, 8, .5, '#e8509a');
+  bg(MT.gloss, G.cyl(.32, .25, .5, 12), 7.1, .25, 7.4, hex('#6d7378')); bg(MT.leaves, bush(.7, 2), 7.1, 1.0, 7.4, hex('#5f9a4a'));
+  bg(MT.flat, G.sphere(.28, 10, 8, 1.5, .8, .9), 1.0, .2, 8.4, hex('#b88a58')); bg(MT.flat, G.sphere(.16, 8, 6), 1.38, .24, 8.38, hex('#c49a66'));
+  bg(MT.flat, G.box(.05, .06, .08, 1), 1.5, .2, 8.3, hex('#241a12')); bg(MT.flat, G.box(.05, .06, .08, 1), 1.5, .2, 8.46, hex('#241a12'));
+  bg(MT.flat, G.rbox(.4, .06, .22, .03), -.8, .06, 7.4, hex('#2f6fe4'));
+  /* ---- vizinhos ---- */
+  const casa = (x, z, w, d, h, mat, col, door) => {
+    bx(mat, x, h / 2, z, w, h, d, col, 0, .32); solid(x - w / 2 - .1, x + w / 2 + .1, z - d / 2 - .1, z + d / 2 + .1);
+    const D = d + 2; bg(MT.roof, G.gable(w + 1.4, SLOPE * D / 2, D), x, h - SLOPE, z);
+    bx(MT.flat, x + door, 1.05, z - d / 2 - .03, 1.0, 2.1, .06, hex('#5a3a22'));
+    bx(MT.flat, x - door * .9, 1.55, z - d / 2 - .03, 1.1, .9, .06, hex('#2d3a42'));
+  };
+  casa(24, 13.5, 7.4, 5.2, 2.9, MT.brick, W, -1.6); casa(-25, 13, 6, 4.6, 2.6, MT.barro, W, 1.3); casa(-27, -19, 6.4, 4.8, 2.9, MT.plaster, hex('#f0d27a'), 1.5); casa(3, 21, 7, 4, 2.8, MT.plaster, hex('#8fc9d6'), -1.5);
+  /* ---- coqueiros ---- */
+  const palma = (x, z, s) => {
+    bg(MT.wood, G.cyl(.16 * s, .26 * s, 6.4 * s, 8), x, 3.2 * s, z, hex('#a08462'), .05, 0, .04); solid(x - .3, x + .3, z - .3, z + .3);
+    for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + rr(-.2, .2); bg(MT.leaves, G.sphere(1, 8, 5, 1.7 * s, .1 * s, .42 * s), x + Math.cos(a) * 1.5 * s, 6.3 * s - (i % 2) * .25, z + Math.sin(a) * 1.5 * s, hex(pick(['#6fa84a', '#5f9a3e', '#7cb554'])), 0, -a); }
+  };
+  for (const [x, z, s] of [[-33, 20, 1.1], [32, 21, 1.2], [-34, -5, 1], [34, -9, 1.15], [-31, -26, 1.1], [31, -26, 1], [17, 23, 1.2], [-14, 23, 1.1], [-5, 23.5, 1], [9, -27, 1]]) palma(x, z, s);
+  /* ---- campinho de chinelo ---- */
+  bg(MT.areia, G.plane(24, 14.4, .12), 14, .03, -17.5, hex('#d7b680'));
+  const li = (x, z, w, d) => bx(MT.flat, x, .042, z, w, .01, d, hex('#fff6de'));
+  li(14, -24.1, 22, .14); li(14, -10.9, 22, .14); li(3, -17.5, .14, 13.2); li(25, -17.5, .14, 13.2); li(14, -17.5, .14, 13.2);
+  for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; li(14 + Math.sin(a) * 2.2, -17.5 + Math.cos(a) * 2.2, .3, .14); }
+  for (const gx of [3, 25]) {
+    for (const z of [-18.85, -16.15]) bg(MT.wood, G.cyl(.05, .05, 1.5, 6), gx, .75, z, hex('#c9a574'));
+    bx(MT.wood, gx, 1.5, -17.5, .1, .1, 2.8, hex('#c9a574'));
+    bg(MT.flat, G.rbox(.22, .04, .56, .08), gx, .04, -18.85, hex('#2f6fe4')); bg(MT.flat, G.rbox(.22, .04, .56, .08), gx, .04, -16.15, hex('#e0453a'));
+  }
+  /* ---- cerca, portão dos fundos e placa ---- */
+  for (let i = -18; i <= 18; i++) for (const z of [-29, 25.2]) if (!(z < 0 && Math.abs(i * 2) < 3)) bx(MT.wood, i * 2, .55, z, .09, 1.1, .09, hex('#b3926a'));
+  for (let i = -14; i <= 13; i++) for (const x of [-36.5, 36.5]) bx(MT.wood, x, .55, i * 2 + 1, .09, 1.1, .09, hex('#b3926a'));
+  for (const y of [.45, .9]) { bx(MT.wood, 0, y, -29, 73, .06, .05, hex('#9b7b52')); bx(MT.wood, 0, y, 25.2, 73, .06, .05, hex('#9b7b52')); bx(MT.wood, -36.5, y, -2, .05, .06, 54.4, hex('#9b7b52')); bx(MT.wood, 36.5, y, -2, .05, .06, 54.4, hex('#9b7b52')); }
+  for (const x of [-1.5, 1.5]) bx(MT.wood, x, 1.1, -29, .16, 2.2, .16, hex('#8a6a42'));
+  bx(MT.wood, 0, 2.2, -29, 3.2, .16, .16, hex('#8a6a42'));
+  signPanel('bairro', 'QUINTAL', '#7a4a22', '#fff6de', BX, GY + 1.75, BZ - 29.12, 1.9, .5, Math.PI);
+  solid(-37, 37, -29.6, -29); solid(-37, 37, 25, 25.6); solid(-37, -36.4, -29.6, 25.6); solid(36.4, 37, -29.6, 25.6);
 
   B.build(R, groups);
 
@@ -1901,6 +2023,7 @@ function buildWorld(R) {
     [-4.3, -3.85, -57.7, -50.3], [3.85, 4.3, -57.7, -50.3], [-4.3, 4.3, -57.7, -57.3], [-4.3, 4.3, -50.7, -50.3],
     [-3.6, -1.6, -32.3, -30.7], [2.5, 3.9, -32.2, -31.4], [.2, 1.8, -32.8, -32.0], [2.7, 3.9, -44.8, -43.5], [-3.6, -2.4, -44.8, -43.9], [-1.2, 1.2, -45.4, -44.2], [-3.6, -1.6, -56.4, -55.2], [2.2, 3.4, -56.4, -55.2]
   ];
+  colliders.push(...bcol);
   return { root, groups, door, colliders, MT, mk, windows, deco, maps: {} };
 }
 /* ===== Mais detalhe nas texturas ===== */
@@ -2854,7 +2977,7 @@ const dogSpot = [2.3, -10.2];
 const Casa = {
   playing: false, glasses: 0, snack: 0, g: null, raf: 0, cv: null, cx: null, keys: {}, mirrorT: 0,
   SEATS: [[-3.12, -12.35], [-3.12, -11.3], [-3.12, -10.25]],
-  LABEL: { game: 'Jogar videogame', water: 'Beber água', fridge: 'Abrir a geladeira', nap: 'Dormir na cama', ball: 'Pegar a bola e ir jogar', radio: 'Ligar o rádio', mom: 'Falar com a mãe', cook: 'Fazer um lanche', shower: 'Tomar banho', dog: 'Brincar com o cachorro', trophy: 'Ver os troféus', mirror: 'Trocar de roupa' }, mode: 'hockey',
+  LABEL: { game: 'Jogar videogame', water: 'Beber água', fridge: 'Abrir a geladeira', nap: 'Dormir na cama', ball: 'Pegar a bola e ir jogar', radio: 'Ligar o rádio', mom: 'Falar com a mãe', cook: 'Fazer um lanche', shower: 'Tomar banho', dog: 'Brincar com o cachorro', trophy: 'Ver os troféus', mirror: 'Trocar de roupa', bola: 'Chutar a bola' }, mode: 'hockey',
   /* o que dá pra fazer onde a pessoa está (r = folga extra, pro dono da sala conferir o pedido de um convidado) */
   kinds(p, r = 0) {
     if (S.state !== 'house') return null;
@@ -2865,6 +2988,7 @@ const Casa = {
     if (p.user && !p.sitting) {
       if (d(-3.2, -13.1) < .85 + r) return 'trophy';
       if (!S.restOn) for (const k in Mais.DOORS) { const D = Mais.DOORS[k]; if (d(D.at[0], D.at[1]) < D.at[2] + r) return k; }
+      if (p.x > 100 && Bairro.near(p, 1.3 + r)) return 'bola';
       if (!Net.on && d(-3.4, -29.6) < .85 + r) return 'mirror';
       if (d(3.1, -43.4) < .8 + r) return 'toilet';
       if (d(1.0, -31.6) < .7 + r) return 'pc';
@@ -2895,6 +3019,7 @@ const Casa = {
   /* vale pra todo mundo e roda só em quem manda na partida */
   act(p, k) {
     if (typeof k === 'string' && k.startsWith('e:')) return Mais.act(p, k);
+    if (k === 'bola') return Bairro.kick(p);
     if (['mom', 'cook', 'shower', 'dog', 'toilet', 'pc'].includes(k) || Mais.DOORS[k]) { if (S.state !== 'house' || p.action || (this.kinds(p) !== k && this.kinds(p, .4) !== k)) return; return Mais.extra(p, k); }
     if (S.state !== 'house' || p.action || (this.kinds(p) !== k && this.kinds(p, .4) !== k)) return;
     if (k === 'radio') return Mais.act(p, k);
@@ -2956,7 +3081,7 @@ const Casa = {
     me.ch.J.chinL.visible = me.ch.J.chinR.visible = false;
     ball.x = -1.05; ball.y = .15 + BR; ball.z = -13.9; ball.vx = ball.vy = ball.vz = 0;
     ui.objective(humans.length > 1 ? 'Na casa: bebe água, joga videogame ou dorme com os amigos. Pegue a bola pra ir jogar!' : 'Na casa: bebe água, joga videogame ou dorme. Pegue a bola pra ir jogar!');
-    dog.node.at(dogSpot[0], .14, dogSpot[1]); dog.node.r[1] = -1.2; Mais.momN = 0;
+    dog.node.at(dogSpot[0], .14, dogSpot[1]); dog.node.r[1] = -1.2; Mais.momN = 0; Bairro.reset();
     cam.snap = true; Sound.pop();
   },
   /* sair da casa: solo volta pro início, online o dono volta pra sala */
@@ -3192,6 +3317,7 @@ function initGame(renderer) {
   const bm = { tex: R.texFrom(ballTex()), spec: .35, shine: 40, rim: .1 };
   const bn = W.root.add(new Node(R.mesh(G.sphere(BR, 22, 16)), bm));
   ball = { mat: bm, node: bn, x: -1.05, y: .15 + BR, z: -13.9, vx: 0, vy: 0, vz: 0, owner: null, script: false, last: null, rot: M4.create(), tmp: M4.create(), spin: M4.create(), held: false, shot: null, curve: null, wall: false, dist: 0 };
+  Bairro.init(bm);
   /* gols de chinelo */
   const brickMat = { color: hex('#b5532f') }, chMats = [{ spec: .2 }];
   for (const [x, z, col] of [[-GX, -PW, '#1f5fc4'], [-GX, PW, '#1f5fc4'], [GX, -PW, '#d5342b'], [GX, PW, '#d5342b']]) {
@@ -3977,6 +4103,7 @@ function updateCamera(dt) {
   if (scene) { pos = scene.pos; look = scene.look; fov = scene.fov; k = scene.k || 4; }
   else if (S.pen && (st === 'pen' || (st === 'goal' && S.stateT < 1.3))) { pos = [SPOT_X - 4.2 - port * 2.2, 1.8 + port * .9, .5]; look = [GX, .4, 0]; k = 4.5; fov = lerp(.64, .98, port); }
   else if (st === 'title') { const a = S.t * .09; pos = [-10.5 + Math.sin(a) * 2.5, 3.7 + Math.sin(a * 1.7) * .6, Math.sin(a * 1.3) * 3]; look = [2, 1.3, -2.2]; k = 2; }
+  else if (st === 'house' && me.x > 100) { pos = [me.x, 7.2 + port * 2.4, me.z - 6.4 - port * 1.6]; look = [me.x, .9, me.z + 3.6]; k = 5; fov = lerp(.9, 1.15, port); cam.yaw = 0; }
   else if (st === 'house' || (st === 'street' && me.z < -7.7)) {
     const rc = me.z < -22 ? [-30, -42, -54].reduce((a, c) => Math.abs(c - me.z) < Math.abs(a - me.z) ? c : a) : 0, z = rc ? Math.max(me.z, rc - 2.4) : Math.max(me.z, -14.4);
     pos = [me.x * .3, 6.0 + port * 2.3, z - 4.5 - port * 1.4]; look = [me.x * .55, .55, z + .85]; k = 5; fov = lerp(.85, 1.12, port);
@@ -4021,6 +4148,7 @@ function updateCamera(dt) {
   const g = W.groups, street = !!Field.curb, cut = S.camMode === 1 && (st === 'play' || st === 'count');
   g.roof.visible = g.backTall.visible = street && !inside; g.backLow.visible = inside;
   g.rooms.visible = inside; g.south.visible = street && !cut; if (!street) W.maps[Field.key].south.visible = !cut;
+  const inBa = Bairro.sync(st); g.base.visible = street && !inBa; g.far.visible = !inBa; g.bairro.visible = inBa; if (inBa) g.roof.visible = g.backTall.visible = g.south.visible = false;
   const rcz = me.z < -22 ? [-30, -42, -54].reduce((a, c) => Math.abs(c - me.z) < Math.abs(a - me.z) ? c : a) : 0;
   R.lights = inside && rcz ? [{ p: [0, 2.6, rcz], r: 9, c: [1.1, .85, .55] }, { p: [me.x, 2, me.z], r: 4, c: [.6, .5, .4] }] : inside ? [{ p: [0, 2.7, -11.2], r: 8, c: [1.1, .78, .45] }, { p: [2, 2.4, -14.6], r: 5, c: [.8, .65, .45] }, { p: [2.9, 1.4, -11.4], r: 3.2, c: [.25, .5, .75] }] : [];
 }
@@ -4063,6 +4191,7 @@ function update(dt) {
     else if (!(S.state === 'pen' && S.pen.phase === 'flight') && !(S.fz > 0)) updateBall(dt);
     Replay.record(dt);
   }
+  Bairro.tick(dt);
   updateParts(dt);
   /* marcadores */
   const pulse = 1 + Math.sin(S.t * 5) * .12;
@@ -4791,7 +4920,7 @@ const Net = {
       t: 's', st: S.state, sT: r2(S.stateT), gg: S.gag || 0, br: S.broken, sc: S.score, pt: S.points, ck: S.clk ? [S.clk.h, r2(S.clk.t), r2(S.clk.add), S.clk.ann] : 0, rl: S.restOn ? r2(S.restLeft) : 0, ra: Mais.radio, ln: S.lineup, cn: Crowd.count() + Crowd.queue, cr: r2(Math.max(-1, S.crowd || 0)), sh: r2(S.shake || 0),
       g: goal ? { h: S.hero && S.hero.id, c: S.chooser, q: S.party, w: S.winner, ws: S.winners } : 0,
       pk: S.pen ? { n: S.pen.n, t: S.pen.turn, ph: S.pen.phase, w: S.pen.who, k: S.pen.gk, len: S.pen.kicks.map(k => k.length), last: S.pen.kicks.map(k => k.slice(-6)) } : 0,
-      b: [r2(ball.x), r2(ball.y), r2(ball.z), r2(ball.vx), r2(ball.vz), ball.owner ? ball.owner.id : 0],
+      b: [r2(ball.x), r2(ball.y), r2(ball.z), r2(ball.vx), r2(ball.vz), ball.owner ? ball.owner.id : 0], bb: Bairro.pack(),
       p: KEYS.map(k => {
         const p = people[k], c = p.ch; let a = 0;
         if (p.action) { a = {}; for (const f in p.action) { const v = p.action[f], ty = typeof v; if (ty === 'number') a[f] = r2(v); else if (ty === 'string' || ty === 'boolean') a[f] = v; } }
@@ -4804,7 +4933,7 @@ const Net = {
     this.snap = s; this.age = 0; this.lastSnap = Date.now();
     if (this.weak) { this.weak = false; ui.objective(''); }
     if (JSON.stringify(s.ln) !== JSON.stringify(S.lineup)) { setTeams(s.ln); this.hard = true; }
-    Mais.setRadio(s.ra | 0);
+    Mais.setRadio(s.ra | 0); Bairro.apply(s.bb);
     if (s.ck) S.clk = { h: s.ck[0], t: s.ck[1], add: s.ck[2], ann: s.ck[3] }; S.restLeft = s.rl || 0;
     S.gag = s.gg || null; S.broken = s.br || [];
     const q = s.pk;
@@ -5354,6 +5483,98 @@ const Cards = {
     $('packBtn').textContent = `Abrir pacotinho · ${PACK_PRICE} 🪙`;
   }
 };
+/* ===== Bairro: andar com a bola, chutar e treinar nos gols de chinelo do campinho =====
+   Fica numa área longe da casa (ligada ao quintal). Vale online: o dono da sala faz a bola correr. */
+const BA = { x: 240, z: -60 }, BA_FLOOR = .14 + BR;
+const Bairro = {
+  b: null, node: null, rot: null, tmp: null, spin: null, on: false, goals: 0, freeze: 0, tg: null, snd: 0, ready: false,
+  GOALS: [[BA.x + 3, BA.z - 17.5], [BA.x + 25, BA.z - 17.5]],
+  init(mat) {
+    this.node = W.root.add(new Node(R.mesh(G.sphere(BR, 22, 16)), mat)); this.node.visible = false; this.node.custom = M4.create();
+    this.rot = M4.create(); this.tmp = M4.create(); this.spin = M4.create(); this.b = { x: 0, y: BA_FLOOR, z: 0, vx: 0, vy: 0, vz: 0 }; this.reset();
+  },
+  reset() { const b = this.b; if (!b) return; b.x = BA.x + 2.4; b.z = BA.z + 4.4; b.y = BA_FLOOR; b.vx = b.vy = b.vz = 0; this.goals = 0; this.freeze = 0; this.tg = null; },
+  /* leva alguém pro bairro (pelo portão dos fundos) */
+  go(p) { p.x = BA.x; p.z = BA.z + 2.5; p.yaw = 0; p.vx = p.vz = 0; p.loop = null; p.goto = null; if (p === me) cam.snap = true; },
+  near(p, r) { const b = this.b; return !!b && Math.hypot(b.x - p.x, b.z - p.z) < r; },
+  anyone() { return KEYS.some(k => people[k].x > 100 && people[k].user); },
+  /* troca o cenário na tela de quem está no bairro; devolve se estou lá */
+  sync(st) {
+    const inBa = st === 'house' && me.x > 100;
+    if (inBa !== this.on) { this.on = inBa; if (inBa) ui.objective('Bairro: ande com a bola e chute nos gols de chinelo do campinho.'); }
+    if (this.node) this.node.visible = inBa;
+    return inBa;
+  },
+  kick(p) {
+    const b = this.b; if (!b || S.state !== 'house' || p.action || p.sitting || p.x < 100) return;
+    const dx = b.x - p.x, dz = b.z - p.z; if (Math.hypot(dx, dz) > 1.9) return;
+    const sp = Math.hypot(p.vx, p.vz), a = sp > .6 ? Math.atan2(p.vx, p.vz) : Math.hypot(dx, dz) > .25 ? Math.atan2(dx, dz) : p.yaw;
+    p.yaw = a; p.vx = p.vz = 0;
+    p.action = { name: 'kick', t: 0, dur: .52, power: .75, at: .17, fire: () => {
+      if (Math.hypot(b.x - p.x, b.z - p.z) > 2.1) return;
+      b.vx = Math.sin(a) * 12; b.vz = Math.cos(a) * 12; b.vy = 2.8; Sound.kick(.75); dust(b.x, b.z, 6);
+    } };
+  },
+  tick(dt) {
+    const b = this.b; if (!b) return;
+    const px = b.x, pz = b.z, on = S.state === 'house' && b.x > 100;
+    if (Net.guest) {
+      const t = this.tg;
+      if (t) { if (Math.hypot(t.x - b.x, t.z - b.z) > 4) { b.x = t.x; b.z = t.z; } b.x = damp(b.x, t.x + t.vx * .05, 16, dt); b.z = damp(b.z, t.z + t.vz * .05, 16, dt); b.y = damp(b.y, t.y, 16, dt); }
+    } else if (this.anyone() && S.state === 'house') {
+      if (this.freeze > 0) { this.freeze -= dt; b.vx *= Math.exp(-3 * dt); b.vz *= Math.exp(-3 * dt); if (this.freeze <= 0) { b.x = BA.x + 14; b.z = BA.z - 17.5; b.vx = b.vz = b.vy = 0; b.y = BA_FLOOR; } }
+      b.vy -= 9.8 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
+      if (b.y < BA_FLOOR) { if (b.vy < -1.3) { Sound.bounce(-b.vy); b.vy *= -.42; } else b.vy = 0; b.y = BA_FLOOR; }
+      const k = Math.exp(-(b.y <= BA_FLOOR + .03 ? 1.15 : .06) * dt); b.vx *= k; b.vz *= k;
+      /* paredes, casas, árvores e cerca */
+      if (b.y < 3.4) for (const [x1, x2, z1, z2] of W.colliders) {
+        if (x1 < 150 || b.x < x1 - BR || b.x > x2 + BR || b.z < z1 - BR || b.z > z2 + BR) continue;
+        const cx = clamp(b.x, x1, x2), cz = clamp(b.z, z1, z2); let nx = b.x - cx, nz = b.z - cz, d = Math.hypot(nx, nz);
+        if (d >= BR) continue;
+        if (d < 1e-4) { const l = b.x - x1, r = x2 - b.x, u = b.z - z1, v = z2 - b.z, m = Math.min(l, r, u, v); nx = m === l ? -1 : m === r ? 1 : 0; nz = m === u ? -1 : m === v ? 1 : 0; if (!nx && !nz) nx = 1; d = 0; } else { nx /= d; nz /= d; }
+        b.x = cx + nx * BR + (d < 1e-4 ? nx * (BR) : 0); b.z = cz + nz * BR + (d < 1e-4 ? nz * (BR) : 0);
+        const vn = b.vx * nx + b.vz * nz; if (vn < 0) { b.vx -= 1.5 * vn * nx; b.vz -= 1.5 * vn * nz; if (-vn > 1.5 && S.t - this.snd > .15) { Sound.bounce(-vn * .6); this.snd = S.t; } }
+      }
+      /* pés de quem está no bairro: empurra a bola pra frente */
+      for (const key of KEYS) {
+        const p = people[key]; if (p.x < 100 || p.sitting || b.y > .75) continue;
+        const dx = b.x - p.x, dz = b.z - p.z, d = Math.hypot(dx, dz); if (d >= .5) continue;
+        const sp = Math.hypot(p.vx, p.vz), nx = d > .01 ? dx / d : Math.sin(p.yaw), nz = d > .01 ? dz / d : Math.cos(p.yaw);
+        b.x = p.x + nx * .5; b.z = p.z + nz * .5;
+        if (sp > .3) { b.vx = p.vx * 1.12 + nx * 1.1; b.vz = p.vz * 1.12 + nz * 1.1; if (S.t - this.snd > .22) { Sound.kick(.1); this.snd = S.t; } } else { b.vx += nx * .5; b.vz += nz * .5; }
+      }
+      /* gol de chinelo: passou da linha, entre os dois pés, abaixo da trave */
+      if (!(this.freeze > 0)) for (let i = 0; i < 2; i++) {
+        const [gx, gz] = this.GOALS[i], past = i ? b.x > gx + .05 : b.x < gx - .05;
+        if (past && Math.abs(b.z - gz) < 1.35 && b.y < 1.5 && Math.abs(b.x - gx) < 1.6) { this.score(); break; }
+      }
+    }
+    if (on && this.node) this.spinTo(px, pz);
+  },
+  score() {
+    this.goals++; this.freeze = 1.8; this.fx(this.goals);
+    if (!Net.on && this.goals % 3 === 0) Prog.coins(2, 'Treino no bairro');
+  },
+  fx(n) { ui.announce('GOOOL!', `${n} no campinho`, 1.3); Sound.cheer(.5); if (S.state === 'house' && me.x > 100) ui.objective(`Gols no campinho: ${n}`); },
+  /* rotação e posição da bola na tela */
+  spinTo(px, pz) {
+    const b = this.b, dx = b.x - px, dz = b.z - pz, l = Math.hypot(dx, dz);
+    if (l > 1e-5 && l < 1.5) {
+      const a = l / BR, ax = dz / l, az = -dx / l, c = Math.cos(a), s = Math.sin(a), t = 1 - c, Rm = this.spin;
+      Rm[0] = t * ax * ax + c; Rm[1] = s * az; Rm[2] = t * ax * az; Rm[4] = -s * az; Rm[5] = c; Rm[6] = s * ax; Rm[8] = t * ax * az; Rm[9] = -s * ax; Rm[10] = t * az * az + c;
+      M4.mul(this.tmp, Rm, this.rot); const o = this.rot; this.rot = this.tmp; this.tmp = o;
+    }
+    const m = this.node.custom; m.set(this.rot); m[12] = b.x; m[13] = b.y; m[14] = b.z;
+  },
+  /* vai junto do resto do estado da sala */
+  pack() { const b = this.b; return b && S.state === 'house' && this.anyone() ? [r2(b.x), r2(b.y), r2(b.z), r2(b.vx), r2(b.vz), this.goals] : 0; },
+  apply(a) {
+    if (!a || !this.b) return;
+    this.tg = { x: a[0], y: a[1], z: a[2], vx: a[3], vz: a[4] };
+    if (a[5] > this.goals) this.fx(a[5]); this.goals = a[5];
+  }
+};
+
 /* ===== Casa: reações, rádio com estações e videogame de embaixadinha ===== */
 const Mais = {
   momN: 0, dogN: 0, radio: 0, t0: 0, step: 0, next: 0, kb: null, bar: false, em: false,
@@ -5385,7 +5606,10 @@ const Mais = {
     fromQ: { at: [-1.2, -27.4, .8], label: 'Voltar pra sala', go: [-1.0, -14.5, 0] },
     fromB: { at: [0, -39.5, .8], label: 'Voltar pra sala', go: [.15, -14.5, 0] },
     toY: { at: [3.4, -28.6, .8], label: 'Ir pro quintal', go: [2.5, -51.7, Math.PI] },
-    fromY: { at: [2.5, -51.4, .8], label: 'Voltar pro quarto', go: [3.3, -28.6, -Math.PI / 2] }
+    fromY: { at: [2.5, -51.4, .8], label: 'Voltar pro quarto', go: [3.3, -28.6, -Math.PI / 2] },
+    toBa: { at: [0, -57.1, 1.1], label: 'Ir pro bairro', go: [BA.x, BA.z + 2.5, 0] },
+    inBa: { at: [BA.x - .4, BA.z + 8.3, 1.2], label: 'Entrar em casa', go: [-1.0, -14.5, 0] },
+    fromBa: { at: [BA.x, BA.z - 27.8, 1.3], label: 'Voltar pro quintal', go: [0, -56.0, 0] }
   },
   extra(p, k) {
     const mine = p === me && !Net.guest;
@@ -7020,6 +7244,7 @@ function bindUI() {
   $('quick').addEventListener('click', () => { Sound.init(); goLandscape(); takeNames(); startStory(); skipIntro(); });
   $('kick').addEventListener('click', () => { goLandscape(); startMatch(); });
   $('goHome').addEventListener('click', () => { Sound.init(); Sound.pop(); goLandscape(); if (Net.on) Net.startHome(); else Casa.enter(['me']); });
+  $('goBairro').addEventListener('click', () => { Sound.init(); Sound.pop(); goLandscape(); Casa.enter(['me']); Bairro.go(me); });
   $('skip').addEventListener('click', () => { Sound.init(); skipIntro(); });
   $('bPause').addEventListener('click', () => setPause(true));
   $('bCam').addEventListener('click', e => { nextCam(); e.currentTarget.blur(); });
